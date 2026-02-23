@@ -1,0 +1,10 @@
+<details>
+  <summary>Rate {{ who }}</summary>
+  <form method="post" action="{{ action }}" class="stack">
+    {% csrf_token %}
+    <div class="field"><label for="stars-{{ id }}">Stars</label>
+      <select id="stars-{{ id }}" name="stars" required><option value="">Choose</option><option value="5">5, very good</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1, very bad</option></select></div>
+    <div class="field"><label for="feedback-{{ id }}">What should others know? (optional)</label><textarea id="feedback-{{ id }}" name="feedback" rows="2" maxlength="600"></textarea></div>
+    <button>Send the rating</button>
+  </form>
+</details>

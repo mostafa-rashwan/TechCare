@@ -1,0 +1,48 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home care in Egypt{% endblock %} | TechCare</title>
+  <link rel="icon" href="{% static 'img/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="">TechCare</a>
+      <nav class="site-nav" aria-label="Main">
+        {% for item in site_nav %}
+          <a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="account-nav">
+        {% if user.is_authenticated %}
+          <a href="{% url 'wallet:notifications' %}">Notifications{% if unread %} <span class="count">{{ unread }}</span>{% endif %}</a>
+          <a href="{% url 'user_profile' %}">{{ user.get_full_name|default:user.username }}</a>
+          <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          {% if not demo %}<a class="button" href="{% url 'register' %}">Create account</a>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  {% if demo %}<p class="demo-note">This is a demo with invented people and test money. Do not enter real details: other visitors can see them until the demo restarts and erases everything.</p>{% endif %}
+  <main>
+    <div class="{% block width %}wrap{% endblock %} stack">
+      {% for message in messages %}
+        <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>TechCare is a university project. Do not use it for a real emergency: call 123.</p>
+      <a href="{% url 'terms' %}">Terms</a>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

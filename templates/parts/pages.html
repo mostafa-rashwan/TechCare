@@ -1,0 +1,7 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="row row-between" aria-label="Pages">
+  {% if page.has_previous %}<a href="?{% if kind %}type={{ kind }}&amp;{% endif %}page={{ page.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{% if kind %}type={{ kind }}&amp;{% endif %}page={{ page.next_page_number }}">Older</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

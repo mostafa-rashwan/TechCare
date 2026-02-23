@@ -1,0 +1,3 @@
+<nav class="tabs" aria-label="Filter">
+  {% for name, label in tabs %}<a href="?show={{ name }}"{% if name == tab %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
