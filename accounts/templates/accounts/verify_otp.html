@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Enter your code{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<h1>Enter your code</h1>
+<p class="muted">We sent six digits to your email{% if otp_type == 'reset' %}, if it belongs to an account{% endif %}. The code works for five minutes.</p>
+<form method="post" class="stack">
+  {% csrf_token %}
+  <div class="field">
+    <label for="code">Code</label>
+    <input id="code" class="code-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
+    {% if errors.otp_invalid %}<span class="error" role="alert">{{ errors.otp_invalid }}</span>{% endif %}
+  </div>
+  <button>Continue</button>
+</form>
+<form class="row" method="post" action="{% if otp_type == 'signup' %}{% url 'resend_otp_signup' %}{% elif otp_type == 'reset' %}{% url 'resend_otp_forget_password' %}{% else %}{% url 'resend_otp_login' %}{% endif %}">
+  {% csrf_token %}
+  <button class="quiet">Send another code</button>
+  <a href="{% url url_back %}">Start again</a>
+</form>
+{% endblock %}

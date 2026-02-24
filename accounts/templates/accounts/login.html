@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+{% if demo %}
+<h1>Try TechCare</h1>
+<p class="muted">Choose who you want to be. To see both sides of a booking, ask for a visit as the patient, log out, then answer it as the doctor.</p>
+<form method="post" action="{% url 'demo_login' %}" class="stack">
+  {% csrf_token %}
+  <div class="row">{% for role in roles %}<button name="role" value="{{ role }}">Enter as a {{ role }}</button>{% endfor %}</div>
+</form>
+{% else %}
+<h1>Log in</h1>
+<p class="muted">After your password, we email you a six-digit code.</p>
+<form method="post" class="stack">
+  {% csrf_token %}
+  {% if errors.login_error %}<p class="form-error" role="alert">{{ errors.login_error }}</p>{% endif %}
+  <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="none" required></div>
+  <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <div class="row row-between"><button>Continue</button><a href="{% url 'forget_password' %}">Forgot your password?</a></div>
+</form>
+<p>New to TechCare? <a href="{% url 'register' %}">Create an account</a></p>
+{% endif %}
+{% endblock %}

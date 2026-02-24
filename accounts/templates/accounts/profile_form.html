@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="muted">Pictures can be JPG, PNG or WebP. Certificates can be PDF, JPG or PNG. Each file can be up to 5 MB. Only the site admins can open your ID and certificates.</p>
+<form method="post" enctype="multipart/form-data" class="stack">
+  {% csrf_token %}
+  <div class="fields">{% include 'parts/fields.html' %}</div>
+  <button>Save</button>
+</form>
+{% endblock %}
