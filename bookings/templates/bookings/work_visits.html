@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Visit requests{% endblock %}
+{% block content %}
+<h1>Visit requests</h1>
+{% include 'parts/tabs.html' %}
+{% if visits %}
+<ul class="items">
+  {% for visit in visits %}
+  <li class="no-photo">
+    <div class="stack">
+      <div>
+        <h2>{{ visit.date|date:"l j F" }}, {{ visit.time|time:"g:i A" }}</h2>
+        <p>{{ visit.requester_name }}, {{ visit.get_governorate_display }}</p>
+      </div>
+      {% if visit.kind == 'nurse' %}<p>{% for service in visit.service.all %}{{ service.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      <p>{{ visit.disease_description }}</p>
+      {% if visit.status == 'accepted' %}
+      <dl class="facts"><dt>Address</dt><dd>{{ visit.address }}</dd><dt>Phone</dt><dd><a href="tel:{{ visit.requester_phone }}">{{ visit.requester_phone }}</a></dd></dl>
+      {% endif %}
+      <p class="status {{ visit.status }}">{{ visit.get_status_display }}</p>
+      {% if visit.provider_done and not visit.patient_done %}<p class="small">You confirmed the visit. You are paid when the patient confirms too.</p>{% endif %}
+      {% if visit.status == 'pending' %}
+      <details>
+        <summary>Suggest another time</summary>
+        <form method="post" action="{% url 'work_visit_action' visit.pk 'suggest' %}" class="row">
+          {% csrf_token %}
+          <label for="time-{{ visit.pk }}">Time on the same day</label>
+          <input id="time-{{ visit.pk }}" type="time" name="time" required style="width: auto">
+          <button class="quiet">Send</button>
+        </form>
+        <p class="small muted">It has to be one of your working hours.</p>
+      </details>
+      {% endif %}
+    </div>
+    <div class="actions">
+      <span class="price">{{ visit.net_income }} EGP</span>
+      <span class="small">for you, of {{ visit.total_price }}</span>
+      {% if visit.status == 'pending' %}<form method="post" action="{% url 'work_visit_action' visit.pk 'accept' %}">{% csrf_token %}<button>Accept</button></form>{% endif %}
+      {% if visit.status == 'accepted' and not visit.provider_done %}<form method="post" action="{% url 'work_visit_action' visit.pk 'done' %}">{% csrf_token %}<button>The visit happened</button></form>{% endif %}
+      {% if visit.status in 'pending edited accepted' and not visit.provider_done and not visit.patient_done %}<form method="post" action="{% url 'work_visit_action' visit.pk 'reject' %}">{% csrf_token %}<button class="danger">{% if visit.status == 'accepted' %}Call off{% else %}Reject{% endif %}</button></form>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><h2>Nothing here</h2><p>New requests appear under Waiting. Your <a href="{% url 'user_profile' %}">profile</a> shows whether patients can see you.</p></div>
+{% endif %}
+{% endblock %}

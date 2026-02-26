@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Book a visit{% endblock %}
+{% block content %}
+<h1>Book a visit with {% if kind == 'doctor' %}Dr. {% endif %}{{ provider.user.get_full_name }}</h1>
+<form method="post" class="split">
+  {% csrf_token %}
+  <div class="stack-lg">
+    {% for error in form.non_field_errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+    {% if kind == 'nurse' %}
+    <fieldset class="stack">
+      <legend>Services</legend>
+      {% for service in provider.nurse_services.all %}
+      <label class="check">
+        <input type="checkbox" name="services" value="{{ service.pk }}" data-price="{{ service.price|stringformat:'s' }}"{% if service.pk|stringformat:"d" in chosen_services %} checked{% endif %}>
+        <span>{{ service.name }}, <span class="price">{{ service.price }} EGP</span>{% if service.description %}<br><span class="muted small">{{ service.description }}</span>{% endif %}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <fieldset class="stack">
+      <legend>Day and time</legend>
+      {% for day, times in days %}
+      <div>
+        <h3>{{ day|date:"l j F" }}</h3>
+        <div class="choices">
+          {% for time in times %}{% with value=day|date:"Y-m-d"|add:" "|add:time.isoformat %}
+          <label class="choice"><input type="radio" name="when" value="{{ value }}" required{% if value == chosen_time %} checked{% endif %}><span>{{ time|time:"g:i A" }}</span></label>
+          {% endwith %}{% endfor %}
+        </div>
+      </div>
+      {% empty %}<p>No free time this week.</p>{% endfor %}
+    </fieldset>
+    <div class="stack">
+      {% for field in form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="panel stack">
+    <h2>Payment</h2>
+    <dl class="facts">
+      <dt>Visit</dt><dd class="price">{% if kind == 'doctor' %}{{ provider.price }}{% else %}<output id="total">0.00</output>{% endif %} EGP</dd>
+      <dt>Your wallet</dt><dd class="price">{{ balance }} EGP</dd>
+    </dl>
+    <p class="small">We hold it now. If the visit is rejected or gets no answer, it goes back to your wallet.</p>
+    <button>Send the request</button>
+    <p class="small"><a href="{% url 'wallet:deposit' %}">Add test money to your wallet</a></p>
+  </aside>
+</form>
+{% endblock %}
+{% block scripts %}{% if kind == 'nurse' %}<script src="{% static 'js/total.js' %}"></script>{% endif %}{% endblock %}

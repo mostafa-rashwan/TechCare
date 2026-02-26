@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Your services{% endblock %}
+{% block content %}
+<h1>Your services</h1>
+<div class="split">
+  <div>
+    {% if services %}
+    <ul class="items">
+      {% for item in services %}
+      <li class="no-photo">
+        <div><h2>{{ item.name }}</h2><p class="price">{{ item.price }} EGP</p><p class="muted">{{ item.description }}</p></div>
+        <div class="actions"><a class="button quiet" href="{% url 'edit_nurse_service' item.pk %}">Edit</a>
+          <form method="post" action="{% url 'delete_nurse_service' item.pk %}">{% csrf_token %}<button class="danger">Delete</button></form></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty"><h2>No services yet</h2><p>Patients choose from this list when they book you.</p></div>{% endif %}
+  </div>
+  <form method="post" class="panel stack">
+    {% csrf_token %}
+    <h2>{% if service %}Edit {{ service.name }}{% else %}Add a service{% endif %}</h2>
+    {% include 'parts/fields.html' %}
+    <button>Save</button>
+    {% if service %}<a href="{% url 'nurse_services' %}">Stop editing</a>{% endif %}
+  </form>
+</div>
+{% endblock %}

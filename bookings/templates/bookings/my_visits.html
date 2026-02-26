@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}My visits{% endblock %}
+{% block content %}
+<h1>My visits</h1>
+{% include 'parts/tabs.html' %}
+{% if visits %}
+<ul class="items">
+  {% for visit in visits %}
+  {% if visit.kind == 'doctor' %}{% url 'my_doctor_visit' visit.pk 'cancel' as cancel_url %}{% url 'my_doctor_visit' visit.pk 'accept-time' as accept_url %}{% url 'my_doctor_visit' visit.pk 'done' as done_url %}{% url 'my_doctor_visit' visit.pk 'rate' as rate_url %}
+  {% else %}{% url 'my_nurse_visit' visit.pk 'cancel' as cancel_url %}{% url 'my_nurse_visit' visit.pk 'accept-time' as accept_url %}{% url 'my_nurse_visit' visit.pk 'done' as done_url %}{% url 'my_nurse_visit' visit.pk 'rate' as rate_url %}{% endif %}
+  <li>
+    {% include 'parts/photo.html' with picture=visit.provider.profile_pic name=visit.provider.user.first_name %}
+    <div class="stack">
+      <div>
+        <h2>{{ visit.date|date:"l j F" }}, {{ visit.time|time:"g:i A" }}</h2>
+        <p>{% if visit.kind == 'doctor' %}Dr. {{ visit.provider.user.get_full_name }}, {{ visit.provider.get_specification_display }}{% else %}{{ visit.provider.user.get_full_name }}, nurse{% endif %}</p>
+      </div>
+      {% if visit.kind == 'nurse' %}<p class="small">{% for service in visit.service.all %}{{ service.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      <p class="small muted">{{ visit.disease_description }}</p>
+      <p class="status {{ visit.status }}">{{ visit.get_status_display }}</p>
+      {% if visit.status == 'accepted' %}<p>Phone: <a href="tel:{{ visit.provider.phone_number }}">{{ visit.provider.phone_number }}</a></p>{% endif %}
+      {% if visit.patient_done and not visit.provider_done %}<p class="small">You confirmed the visit. Waiting for the other side.</p>{% endif %}
+      {% if visit.patient_done and not visit.rated %}{% include 'parts/rate.html' with who='this visit' action=rate_url id=visit.reference %}{% endif %}
+    </div>
+    <div class="actions">
+      <span class="price">{{ visit.total_price }} EGP</span>
+      <span class="small">{{ visit.get_payment_display }}</span>
+      {% if visit.status == 'edited' %}<form method="post" action="{{ accept_url }}">{% csrf_token %}<button>Accept this time</button></form>{% endif %}
+      {% if visit.status == 'accepted' and not visit.patient_done and not visit.can_cancel %}<form method="post" action="{{ done_url }}">{% csrf_token %}<button>The visit happened</button></form>{% endif %}
+      {% if visit.can_cancel %}<form method="post" action="{{ cancel_url }}">{% csrf_token %}<button class="danger">Cancel</button></form>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <h2>Nothing here</h2>
+  <p>Find someone who can come to you.</p>
+  <p><a href="{% url 'doctors' %}">Doctors</a> or <a href="{% url 'nurses' %}">nurses</a></p>
+</div>
+{% endif %}
+{% endblock %}
