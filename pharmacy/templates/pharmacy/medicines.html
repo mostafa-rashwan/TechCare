@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Your medicines{% endblock %}
+{% block content %}
+<h1>Your medicines</h1>
+<div class="split">
+  <div>{% if medicines %}
+    <ul class="items">{% for item in medicines %}
+      <li>{% include 'parts/photo.html' with picture=item.picture name=item.name %}
+        <div><h2>{{ item.name }}</h2><p><span class="price">{{ item.price }} EGP</span>, {% if item.stock %}{{ item.stock }} in stock{% else %}out of stock, hidden from buyers{% endif %}</p><p class="muted">{{ item.description }}</p></div>
+        <div class="actions"><a class="button quiet" href="{% url 'edit_medicine' item.pk %}">Edit</a>
+          <form method="post" action="{% url 'delete_medicine' item.pk %}">{% csrf_token %}<button class="danger">Delete</button></form></div></li>{% endfor %}
+    </ul>
+    {% else %}<div class="empty"><h2>No medicines yet</h2><p>Buyers can find your pharmacy after you add one that is in stock.</p></div>{% endif %}</div>
+  <form method="post" enctype="multipart/form-data" class="panel stack">
+    {% csrf_token %}
+    <h2>{% if medicine %}Edit {{ medicine.name }}{% else %}Add a medicine{% endif %}</h2>
+    {% include 'parts/fields.html' %}
+    <button>Save</button>
+    {% if medicine %}<a href="{% url 'medicines' %}">Stop editing</a>{% endif %}
+  </form>
+</div>
+{% endblock %}

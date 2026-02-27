@@ -1,0 +1,2 @@
+<ul class="small" style="padding-inline-start: 1.1rem">{% for item in order.items.all %}<li>{{ item.quantity }} × {{ item.name }}, {{ item.total }} EGP</li>{% endfor %}</ul>
+<p class="status {{ order.status }}">{{ order.get_status_display }}</p>

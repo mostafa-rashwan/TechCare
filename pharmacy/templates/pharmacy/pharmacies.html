@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Pharmacies that deliver{% endblock %}
+{% block content %}
+<h1>Pharmacies that deliver to you</h1>
+<form class="filter" method="get">{% include 'parts/fields.html' %}<button>Search</button></form>
+{% if pharmacies %}
+<ul class="items">{% for shop in pharmacies %}
+  <li>
+    {% include 'parts/photo.html' with picture=shop.profile_pic name=shop.pharmacy_name %}
+    <div class="stack"><div><h2><a href="{% url 'pharmacy' shop.pk %}">{{ shop.pharmacy_name }}</a></h2><p class="muted">{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}</p></div>
+      {% if shop.slogan %}<p>{{ shop.slogan }}</p>{% endif %}
+      <p class="small">{% if shop.ratings %}Rated {{ shop.stars|floatformat:1 }} out of 5 by {{ shop.ratings }} buyer{{ shop.ratings|pluralize }}{% else %}No ratings yet{% endif %}</p></div>
+    <div class="actions"><a class="button" href="{% url 'pharmacy' shop.pk %}">See medicines</a></div>
+  </li>{% endfor %}
+</ul>
+{% else %}<div class="empty"><h2>No pharmacy matches this search</h2><p>Try all of Egypt, or a shorter medicine name.</p><a href="{% url 'pharmacies' %}">Clear the search</a></div>{% endif %}
+{% endblock %}

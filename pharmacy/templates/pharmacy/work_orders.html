@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+{% include 'parts/tabs.html' %}
+{% if orders %}
+<ul class="items">{% for order in orders %}
+  <li class="no-photo">
+    <div class="stack"><div><h2>{{ order.buyer.get_full_name|default:"Deleted account" }}</h2><p class="muted">Order {{ order.pk }}, {{ order.created_at|date:"j F, g:i A" }}</p></div>
+      {% include 'pharmacy/_items.html' %}
+      <dl class="facts"><dt>Address</dt><dd>{{ order.address }}, {{ order.get_governorate_display }}</dd>{% if order.status != 'pending' %}<dt>Phone</dt><dd><a href="tel:{{ order.phone_number }}">{{ order.phone_number }}</a></dd>{% endif %}</dl></div>
+    <div class="actions"><span class="price">{{ order.net_income }} EGP</span><span class="small">for you, of {{ order.total_price }}</span>
+      {% if order.status == 'pending' %}<form method="post" action="{% url 'work_order_action' order.pk 'accept' %}">{% csrf_token %}<button>Accept</button></form>{% endif %}
+      {% if order.status == 'accepted' %}<form method="post" action="{% url 'work_order_action' order.pk 'deliver' %}">{% csrf_token %}<button>Delivered</button></form>{% endif %}
+      {% if order.status == 'pending' or order.status == 'accepted' %}<form method="post" action="{% url 'work_order_action' order.pk 'reject' %}">{% csrf_token %}<button class="danger">Reject</button></form>{% endif %}
+      {% if order.status == 'delivered' %}<span class="small">You are paid when the buyer confirms.</span>{% endif %}</div>
+  </li>{% endfor %}
+</ul>
+{% else %}<div class="empty"><h2>Nothing here</h2><p>New orders appear under Open. Buyers see the <a href="{% url 'medicines' %}">medicines</a> you have in stock.</p></div>{% endif %}
+{% endblock %}

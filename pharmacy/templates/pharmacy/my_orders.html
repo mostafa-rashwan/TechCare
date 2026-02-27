@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% include 'parts/tabs.html' %}
+{% if orders %}
+<ul class="items">{% for order in orders %}
+  <li class="no-photo">
+    <div class="stack"><div><h2>{{ order.pharmacist.pharmacy_name|default:"Closed pharmacy" }}</h2><p class="muted">Order {{ order.pk }}, {{ order.created_at|date:"j F Y" }}</p></div>
+      {% include 'pharmacy/_items.html' %}
+      {% if order.status == 'accepted' or order.status == 'delivered' %}<p>Phone: <a href="tel:{{ order.pharmacist.phone_number }}">{{ order.pharmacist.phone_number }}</a></p>{% endif %}
+      {% if order.status == 'completed' and not order.rated %}{% url 'my_order_action' order.pk 'rate' as rate_url %}{% include 'parts/rate.html' with who='this pharmacy' action=rate_url id=order.pk %}{% endif %}</div>
+    <div class="actions"><span class="price">{{ order.total_price }} EGP</span><span class="small">{{ order.get_payment_display }}</span>
+      {% if order.status == 'delivered' %}<form method="post" action="{% url 'my_order_action' order.pk 'received' %}">{% csrf_token %}<button>I received it</button></form>{% endif %}
+      {% if order.status == 'pending' %}<form method="post" action="{% url 'my_order_action' order.pk 'cancel' %}">{% csrf_token %}<button class="danger">Cancel</button></form>{% endif %}</div>
+  </li>{% endfor %}
+</ul>
+{% else %}<div class="empty"><h2>Nothing here</h2><p>Order from a <a href="{% url 'pharmacies' %}">pharmacy that delivers</a>.</p></div>{% endif %}
+{% endblock %}
