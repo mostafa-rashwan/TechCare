@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Blood request{% endblock %}
+{% block content %}
+<p><a href="{% url 'blood' %}">Blood donation</a></p>
+<div class="row row-between"><h1>{{ item.blood_type }} in {{ item.get_governorate_display }}</h1><span class="status {{ item.status }}">{{ item.get_status_display }}</span></div>
+<dl class="facts"><dt>Urgency</dt><dd>{{ item.get_condition_display }}</dd><dt>Place</dt><dd>{{ item.address }}</dd><dt>Reason</dt><dd>{{ item.medical_condition }}</dd></dl>
+<h2>Donors</h2>
+{% if offers %}
+<ul class="items">
+  {% for offer in offers %}
+  <li>
+    {% include 'parts/photo.html' with picture=offer.donor.profile_pic name=offer.donor.user.first_name %}
+    <div><h3>{{ offer.donor.user.get_full_name }}</h3><p>{{ offer.get_status_display }}</p>
+      {% if offer.status == 'accepted' %}<p>Phone: <a href="tel:{{ offer.donor.phone_number }}">{{ offer.donor.phone_number }}</a></p>{% endif %}</div>
+    <div class="actions">
+      {% if offer.status == 'offered' and item.status == 'open' %}<form method="post" action="{% url 'blood_request_action' item.pk 'accept' %}">{% csrf_token %}<input type="hidden" name="offer" value="{{ offer.pk }}"><button>Accept</button></form>{% endif %}
+      {% if offer.status == 'accepted' %}{% if item.requester_done %}<span class="small">Waiting for the donor</span>{% else %}<form method="post" action="{% url 'blood_request_action' item.pk 'done' %}">{% csrf_token %}<button>The donation happened</button></form>{% endif %}{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<div class="empty"><p>No donor has answered yet. You will get a notification when one does.</p></div>{% endif %}
+{% if item.status == 'open' or item.status == 'matched' %}<form method="post" action="{% url 'blood_request_action' item.pk 'cancel' %}">{% csrf_token %}<button class="danger">Close this request</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Ask for blood{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<h1>Ask for blood</h1>
+<p class="muted">We tell donors with this blood type in this governorate. In an emergency, contact the hospital's blood bank first.</p>
+<form method="post" class="stack">
+  {% csrf_token %}
+  {% include 'parts/fields.html' %}
+  <button>Send the request</button>
+</form>
+{% endblock %}

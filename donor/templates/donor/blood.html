@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Blood donation{% endblock %}
+{% block content %}
+<div class="row row-between"><h1>Blood donation</h1><a class="button" href="{% url 'new_blood_request' %}">Ask for blood</a></div>
+<div class="stack-lg">
+{% if donor %}
+<section class="stack">
+  <h2>People in {{ donor.get_governorate_display }} who need {{ donor.blood_type }}</h2>
+  {% if resting_until %}<p class="notice">You donated on {{ donor.last_donation_date|date:"j F Y" }}. You can donate again from {{ resting_until|date:"j F Y" }}.</p>{% endif %}
+  {% if needed %}
+  <ul class="items">
+    {% for item in needed %}
+    <li class="no-photo">
+      <div><h3>{{ item.medical_condition }}</h3><p>{{ item.get_condition_display }}, asked {{ item.created_at|timesince }} ago</p></div>
+      <div class="actions">{% if item.pk in offered %}<span>You offered to help</span>{% elif not resting_until %}
+        <form method="post" action="{% url 'blood_donor_action' item.pk 'offer' %}">{% csrf_token %}<button>I can donate</button></form>{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<div class="empty"><p>Nobody needs {{ donor.blood_type }} in your governorate now. We will tell you when someone does.</p></div>{% endif %}
+</section>
+{% if my_offers %}
+<section class="stack">
+  <h2>My offers</h2>
+  <ul class="items">
+    {% for offer in my_offers %}
+    <li class="no-photo">
+      <div class="stack"><h3>{{ offer.request.medical_condition }}</h3><p class="status {{ offer.status }}">{{ offer.get_status_display }}</p>
+        {% if offer.status == 'accepted' %}<dl class="facts"><dt>Name</dt><dd>{{ offer.request.requester.get_full_name }}</dd><dt>Phone</dt><dd><a href="tel:{{ offer.request.requester_phone }}">{{ offer.request.requester_phone }}</a></dd><dt>Place</dt><dd>{{ offer.request.address }}</dd></dl>{% endif %}</div>
+      <div class="actions">{% if offer.status == 'accepted' %}{% if offer.donor_done %}<span class="small">Waiting for the other side</span>{% else %}<form method="post" action="{% url 'blood_donor_action' offer.request_id 'done' %}">{% csrf_token %}<button>I donated</button></form>{% endif %}{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endif %}
+<section class="stack">
+  <h2>My requests</h2>
+  {% if my_requests %}
+  <ul class="items">
+    {% for item in my_requests %}
+    <li class="no-photo"><div><h3><a href="{% url 'blood_request' item.pk %}">{{ item.blood_type }} in {{ item.get_governorate_display }}</a></h3><p class="status {{ item.status }}">{{ item.get_status_display }}</p></div>
+      <div class="actions"><span class="small">{{ item.created_at|date:"j M Y" }}</span></div></li>
+    {% endfor %}
+  </ul>
+  {% else %}<div class="empty"><p>You have not asked for blood.</p></div>{% endif %}
+</section>
+</div>
+{% endblock %}
