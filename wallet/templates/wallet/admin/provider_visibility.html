@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Who patients can see{% endblock %}
+{% block content %}
+<p><a href="{% url 'wallet:admin_dashboard' %}">Wallets</a></p>
+<h1>Who patients can see</h1>
+<div class="table-scroll"><table>
+  <thead><tr><th>Name</th><th>Role</th><th class="number">Wallet (EGP)</th><th>What keeps them hidden</th></tr></thead>
+  <tbody>{% for item in providers %}<tr><td><a href="{% url 'wallet:admin_wallet_detail' item.user_id %}">{{ item }}</a></td><td>{{ item.user.get_role_display }}</td><td class="number">{{ item.user.wallet.balance }}</td>
+    <td>{% for problem in item.problems %}{{ problem }}{% if not forloop.last %}<br>{% endif %}{% empty %}Nothing, patients can see them{% endfor %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

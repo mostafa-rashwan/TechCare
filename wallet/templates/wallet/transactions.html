@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<p><a href="{% url 'wallet:dashboard' %}">Wallet</a></p>
+<h1>Transactions</h1>
+<nav class="tabs" aria-label="Type">
+  <a href="{% url 'wallet:transactions' %}"{% if not kind %} aria-current="page"{% endif %}>All</a>
+  {% for value, label in kinds %}<a href="?type={{ value }}"{% if value == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% include 'wallet/_transactions.html' with transactions=page.object_list %}
+{% include 'parts/pages.html' %}
+{% endblock %}

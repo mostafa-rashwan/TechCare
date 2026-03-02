@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Wallets{% endblock %}
+{% block content %}
+<div class="row row-between"><h1>Wallets</h1><a href="{% url 'wallet:admin_provider_visibility' %}">Who patients can see</a></div>
+<dl class="facts">
+  <dt>Money in all wallets</dt><dd>{{ total_system_balance }} EGP in {{ total_wallets }} wallets</dd>
+  <dt>Added</dt><dd>{{ total_deposits }} EGP</dd><dt>Withdrawn</dt><dd>{{ total_withdrawals }} EGP</dd>
+  <dt>Paid by patients</dt><dd>{{ total_payments }} EGP</dd><dt>Refunded</dt><dd>{{ total_refunds }} EGP</dd>
+  <dt>TechCare fees</dt><dd>{{ total_fees }} EGP</dd>
+</dl>
+<h2>Latest transactions</h2>
+<div class="table-scroll"><table>
+  <thead><tr><th>User</th><th>What for</th><th>Type</th><th class="number">Amount (EGP)</th></tr></thead>
+  <tbody>{% for item in recent_transactions %}<tr><td><a href="{% url 'wallet:admin_wallet_detail' item.wallet.user_id %}">{{ item.wallet.user.username }}</a></td><td>{{ item.description }}</td><td>{{ item.get_transaction_type_display }}</td><td class="number">{% if item.is_credit %}+{% else %}−{% endif %}{{ item.amount }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>Largest wallets</h2>
+<div class="table-scroll"><table>
+  <thead><tr><th>User</th><th>Role</th><th class="number">Balance (EGP)</th></tr></thead>
+  <tbody>{% for item in top_wallets %}<tr><td><a href="{% url 'wallet:admin_wallet_detail' item.user_id %}">{{ item.user.username }}</a></td><td>{{ item.user.get_role_display }}</td><td class="number">{{ item.balance }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

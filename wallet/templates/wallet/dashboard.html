@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Wallet{% endblock %}
+{% block content %}
+<div class="row row-between">
+  <div><h1>{{ wallet.balance }} EGP</h1><p class="muted">In your wallet. This is test money.</p></div>
+  <div class="row"><a class="button" href="{% url 'wallet:deposit' %}">Add test money</a><a class="button quiet" href="{% url 'wallet:withdraw' %}">Withdraw</a></div>
+</div>
+<div class="stack-lg">
+{% if earnings %}
+<section class="stack">
+  <h2>What you earned</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th></th><th class="number">Paid by patients</th><th class="number">TechCare fee ({{ earnings.fee_percent|floatformat }}%)</th><th class="number">For you</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">This month</th><td class="number">{{ earnings.month_income|floatformat:2 }}</td><td class="number">{{ earnings.month_fees|floatformat:2 }}</td><td class="number">{{ earnings.month_net|floatformat:2 }}</td></tr>
+      <tr><th scope="row">All time</th><td class="number">{{ earnings.total_income|floatformat:2 }}</td><td class="number">{{ earnings.platform_fees|floatformat:2 }}</td><td class="number">{{ earnings.net_profit|floatformat:2 }}</td></tr>
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+<section class="stack">
+  <div class="row row-between"><h2>Latest transactions</h2><a href="{% url 'wallet:transactions' %}">See all</a></div>
+  {% include 'wallet/_transactions.html' %}
+</section>
+</div>
+{% endblock %}

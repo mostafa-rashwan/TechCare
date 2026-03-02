@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Withdraw{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<h1>Withdraw</h1>
+<p>You have {{ wallet.balance }} EGP. This is test money: it leaves your wallet here, and nothing is sent to a bank. Do not type a real account.</p>
+<form method="post" class="stack">{% csrf_token %}{% include 'parts/fields.html' %}<button>Withdraw</button></form>
+{% endblock %}

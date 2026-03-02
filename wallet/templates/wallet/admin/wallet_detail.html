@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Wallet of {{ target_user.username }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'wallet:admin_dashboard' %}">Wallets</a></p>
+<h1>{{ target_user.get_full_name|default:target_user.username }}: {{ wallet.balance }} EGP</h1>
+{% if reconciliation.is_reconciled %}<p class="notice success">The balance matches the ledger.</p>
+{% else %}<p class="notice error">The balance is {{ reconciliation.discrepancy }} EGP away from the ledger, which says {{ reconciliation.ledger_balance }}.</p>{% endif %}
+{% for problem in problems %}<p class="notice">{{ problem }}</p>{% endfor %}
+<h2>Transactions</h2>
+{% include 'wallet/_transactions.html' %}
+<h2>Ledger</h2>
+<div class="table-scroll"><table>
+  <thead><tr><th>Date</th><th>What for</th><th class="number">Amount</th><th class="number">Before</th><th class="number">After</th></tr></thead>
+  <tbody>{% for item in ledger %}<tr><td>{{ item.created_at|date:"j M Y, g:i A" }}</td><td>{{ item.description }}</td><td class="number">{{ item.amount }}</td><td class="number">{{ item.balance_before }}</td><td class="number">{{ item.balance_after }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

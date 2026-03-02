@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% if page.object_list %}
+<ul class="items">{% for item in page.object_list %}
+  <li class="no-photo"><div><h2>{{ item.title }}{% if not item.is_read %} <span class="count">New</span>{% endif %}</h2><p>{{ item.message }}</p></div>
+  <div class="actions"><span class="small muted">{{ item.created_at|timesince }} ago</span></div></li>{% endfor %}
+</ul>
+{% include 'parts/pages.html' %}
+{% else %}<div class="empty"><p>Nothing yet. We write here when a visit, an order or a blood request changes.</p></div>{% endif %}
+{% endblock %}
