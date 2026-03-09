@@ -77,7 +77,7 @@ class _NurseRequestsScreenState extends State<NurseRequestsScreen>
       final res = await ApiService.getNurseProfile(); // نفس اللي عندك في profile screen
       if (res.success) {
         setState(() {
-          picUrl = res.data['profile_image'] ?? '';
+          picUrl = res.data['profile_pic'] ?? '';
         });
       }
     } catch (_) {}

@@ -35,6 +35,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ApiService {
   static const String baseUrl = 'http://10.0.2.2:8000/api';
 
+  // The server gives this after a correct emailed code, and asks for it when the password changes.
+  static String? _resetToken;
+
   static Future<void> saveTokens(String access, String refresh) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('access_token', access);
@@ -329,7 +332,10 @@ class ApiService {
         body: jsonEncode({'email': email, 'otp': otp}),
       );
       final data = jsonDecode(response.body);
-      if (response.statusCode == 200) return ApiResult.success(data);
+      if (response.statusCode == 200) {
+        _resetToken = data['reset_token'];
+        return ApiResult.success(data);
+      }
       return ApiResult.error(data['error'] ?? 'OTP verification failed');
     } catch (e) {
       return ApiResult.error('Connection error: $e');
@@ -347,12 +353,16 @@ class ApiService {
         headers: _headers,
         body: jsonEncode({
           'email': email,
+          'reset_token': _resetToken,
           'password': password,
           'confirm': confirm,
         }),
       );
       final data = jsonDecode(response.body);
-      if (response.statusCode == 200) return ApiResult.success(data);
+      if (response.statusCode == 200) {
+        _resetToken = null;
+        return ApiResult.success(data);
+      }
       return ApiResult.error(data['error'] ?? 'Reset failed');
     } catch (e) {
       return ApiResult.error('Connection error: $e');
