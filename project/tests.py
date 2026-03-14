@@ -1,6 +1,12 @@
-from django.test import TestCase
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
 
 from .testing import add_daily_slots, make_profile
+
+User = get_user_model()
 
 
 class HomeTests(TestCase):
@@ -19,3 +25,26 @@ class HomeTests(TestCase):
         page = self.client.get('/')
         self.assertContains(page, 'Free Test')
         self.assertNotContains(page, 'Busy Test')
+
+
+@override_settings(DEMO=True)
+class DailyDemoResetTests(TransactionTestCase):
+    def test_first_visit_of_a_day_starts_the_demo_again(self):
+        self.assertEqual(self.client.get('/').status_code, 200)
+        self.assertEqual(User.objects.filter(role='patient').count(), 1)
+
+        make_profile('patient', 'visitor')
+        self.client.get('/')
+        self.assertTrue(User.objects.filter(username='visitor').exists())
+
+        User.objects.update(date_joined=timezone.now() - timedelta(days=1))
+        self.client.post('/auth/login/demo/', {'role': 'patient'})
+        self.assertFalse(User.objects.filter(username='visitor').exists())
+        self.assertEqual(self.client.get('/').wsgi_request.user.role, 'patient')
+
+    @override_settings(DEMO=False)
+    def test_a_normal_site_is_never_erased(self):
+        make_profile('patient', 'visitor')
+        User.objects.update(date_joined=timezone.now() - timedelta(days=30))
+        self.client.get('/')
+        self.assertTrue(User.objects.filter(username='visitor').exists())

@@ -28,9 +28,6 @@ if not SECRET_KEY:
 DEBUG = os.environ.get('DEBUG', 'false').lower() == 'true'
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
-# Render sets this to the address it gives the site.
-if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
-    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
 
 # The public demo: visitors pick a ready account instead of signing up.
 # It sends no emails and keeps no uploaded files.
@@ -38,7 +35,7 @@ DEMO = os.environ.get('DEMO', 'false').lower() == 'true'
 if DEMO:
     FILE_UPLOAD_HANDLERS = ['accounts.files.SkipUploads']
 
-# Set HTTPS=true only behind a server that adds X-Forwarded-Proto itself, as Render does.
+# Set HTTPS=true only behind a server that adds X-Forwarded-Proto itself, as PythonAnywhere does.
 if os.environ.get('HTTPS', 'false').lower() == 'true':
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
@@ -69,6 +66,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',  # serves CSS and images when DEBUG is off
+    'project.demo.DailyDemoReset',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
