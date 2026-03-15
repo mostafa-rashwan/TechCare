@@ -64,9 +64,21 @@ Logging in needs a six-digit code. Without email settings in `.env`, the code is
 
 ## Put a demo online
 
-`render.yaml` describes a free demo on [Render](https://render.com). In Render, choose **New > Blueprint** and pick this repository.
+With `DEMO=true`, visitors enter with a button for each role, so the site needs no passwords and sends no emails. It has no admin account, ignores uploaded files, and starts again with fresh data every day.
 
-The demo runs with `DEMO=true`. Visitors enter with a button for each role, so it needs no passwords and sends no emails. It has no admin account and ignores uploaded files. Render's free plan stops the site after 15 minutes without visitors; the next visit takes about a minute and starts with fresh data.
+These are the steps on a free [PythonAnywhere](https://www.pythonanywhere.com) account. In a Bash console:
+
+```bash
+git clone --depth 1 https://github.com/mostafa-rashwan/TechCare.git
+python3.13 -m venv venv
+venv/bin/pip install --no-cache-dir -r TechCare/requirements.txt
+cd TechCare
+cp .env.example .env     # then edit it, see below
+../venv/bin/python manage.py migrate
+../venv/bin/python manage.py collectstatic --no-input
+```
+
+In `.env`, set your own `SECRET_KEY`, `DEBUG=false`, `DEMO=true`, `HTTPS=true` and `ALLOWED_HOSTS=<your user name>.pythonanywhere.com`. On the Web page, add a web app with manual configuration for Python 3.13, choose the `venv` folder, and make its WSGI file import `application` from `project.wsgi`.
 
 ## Tests
 
