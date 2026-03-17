@@ -8,7 +8,7 @@
 {% if problems %}
 <div class="notice"><p><strong>Patients cannot see you yet.</strong></p><ul style="padding-inline-start: 1.1rem">{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul></div>
 {% elif user.role == 'doctor' or user.role == 'nurse' or user.role == 'pharmacist' %}<p class="notice success">Patients can see you.</p>{% endif %}
-<dl class="facts">
+<dl class="facts panel">
   <dt>Username</dt><dd>{{ user.username }}</dd>
   <dt>Email</dt><dd>{{ user.email }}</dd>
   <dt>Phone</dt><dd>{{ profile.phone_number }}</dd>

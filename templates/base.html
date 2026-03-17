@@ -28,8 +28,9 @@
       </div>
     </div>
   </header>
-  {% if demo %}<p class="demo-note">This is a demo with invented people and test money. Do not enter real details, because other visitors can see them. Everything is erased once a day.</p>{% endif %}
-  <main>
+  {% if demo %}<p class="demo-note">A demo with invented people and test money. Other visitors can see what you type, so do not enter real details. It is erased once a day.</p>{% endif %}
+  {% block banner %}{% endblock %}
+  <main class="{% block main_class %}{% endblock %}">
     <div class="{% block width %}wrap{% endblock %} stack">
       {% for message in messages %}
         <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
@@ -40,7 +41,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>TechCare is a university project. Do not use it for a real emergency: call 123.</p>
-      <a href="{% url 'terms' %}">Terms</a>
+      <nav aria-label="Footer"><a href="{% url 'terms' %}">Terms</a> <a href="https://github.com/mostafa-rashwan/TechCare">Source code</a></nav>
     </div>
   </footer>
   {% block scripts %}{% endblock %}
