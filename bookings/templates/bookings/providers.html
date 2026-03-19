@@ -1,39 +1,20 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ title }}{% endblock %}
+{% block banner %}
+<div class="banner"><div class="wrap">
+  <div class="stack"><h1>{{ title }}</h1>
+    <p>{% if kind == 'doctor' %}The price covers the visit. You choose the day and the hour.{% else %}Choose the services you need, and see the total before you ask.{% endif %}</p></div>
+  <img src="{% if kind == 'doctor' %}{% static 'img/photos/checkup.webp' %}{% else %}{% static 'img/photos/elderly.webp' %}{% endif %}" alt="" width="960" height="640">
+</div></div>
+{% endblock %}
 {% block content %}
-<h1>{{ title }}</h1>
 <form class="filter" method="get">
   {% include 'parts/fields.html' %}
   <button>Search</button>
 </form>
 {% if providers %}
-<ul class="items">
-  {% for provider in providers %}
-  <li>
-    {% include 'parts/photo.html' with picture=provider.profile_pic name=provider.user.first_name %}
-    <div class="stack">
-      <div>
-        <h2>{% if kind == 'doctor' %}Dr. {% endif %}{{ provider.user.get_full_name }}</h2>
-        <p class="muted">{% if kind == 'doctor' %}{{ provider.get_specification_display }}, {% endif %}{{ provider.get_governorate_display }}</p>
-      </div>
-      {% if provider.brief %}<p>{{ provider.brief }}</p>{% endif %}
-      {% if kind == 'nurse' %}
-        <ul class="small" style="padding-inline-start: 1.1rem">{% for service in provider.nurse_services.all %}<li>{{ service.name }}, {{ service.price }} EGP</li>{% endfor %}</ul>
-      {% endif %}
-      <p class="small">{% if provider.ratings %}Rated {{ provider.stars|floatformat:1 }} out of 5 by {{ provider.ratings }} patient{{ provider.ratings|pluralize }}{% else %}No ratings yet{% endif %}</p>
-    </div>
-    <div class="actions">
-      {% if kind == 'doctor' %}<span class="price">{{ provider.price }} EGP</span>{% endif %}
-      {% if provider.next_free %}
-        <span class="small">Next free: {{ provider.next_free.0|date:"D j M" }}, {{ provider.next_free.1|time:"g:i A" }}</span>
-        {% if can_book %}<a class="button" href="{% if kind == 'doctor' %}{% url 'book_doctor' provider.pk %}{% else %}{% url 'book_nurse' provider.pk %}{% endif %}">Book a visit</a>{% endif %}
-      {% else %}
-        <span class="small">No free time this week</span>
-      {% endif %}
-    </div>
-  </li>
-  {% endfor %}
-</ul>
+<ul class="cards{% if kind == 'nurse' %} two{% endif %}">{% for provider in providers %}{% include 'parts/provider_card.html' %}{% endfor %}</ul>
 {% else %}
 <div class="empty">
   <h2>No one matches this search</h2>

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static photos %}
 {% block title %}Book a visit{% endblock %}
 {% block content %}
 <h1>Book a visit with {% if kind == 'doctor' %}Dr. {% endif %}{{ provider.user.get_full_name }}</h1>
@@ -38,6 +38,7 @@
     </div>
   </div>
   <aside class="panel stack">
+    <img class="panel-photo" src="{{ provider|visit_photo }}" alt="" width="960" height="640">
     <h2>Payment</h2>
     <dl class="facts">
       <dt>Visit</dt><dd class="price">{% if kind == 'doctor' %}{{ provider.price }}{% else %}<output id="total">0.00</output>{% endif %} EGP</dd>
