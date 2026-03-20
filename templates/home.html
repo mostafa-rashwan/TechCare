@@ -1,45 +1,69 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}A doctor or nurse at home{% endblock %}
-{% block content %}
-<section class="hero">
-  <div class="stack">
-    <h1>Book a doctor or a nurse who comes to your home</h1>
-    <p>See the price and the free times before you ask. You can also order from a pharmacy near you, or find a blood donor.</p>
-    <form method="get" class="filter hero-search">
-      <div class="field"><label for="need">I need</label>
-        <select id="need" name="need"><option value="doctor">a doctor</option><option value="nurse">a nurse</option><option value="pharmacy">a pharmacy</option><option value="blood">blood</option></select></div>
-      <div class="field"><label for="governorate">in</label>
-        <select id="governorate" name="governorate"><option value="">all of Egypt</option>{% for value, label in governorates %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
-      <button>Search</button>
-    </form>
+{% block banner %}
+<div class="hero">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <h1>Book a doctor or a nurse who comes to your home</h1>
+      {# The heartbeat line from the logo. It is drawn once when the page opens. #}
+      <svg class="pulse" viewBox="0 18 400 118" fill="none" aria-hidden="true"><path pathLength="1" d="M4 100H104c14 0 20-10 28-30 6-14 14-14 19 0l19 54c4 11 10 11 14 0l31-98c4-13 12-13 16 0l25 82c5 15 14 15 21 4 9-14 16-18 30-18h89"/></svg>
+      <p>See the price and the free times before you ask, anywhere in Egypt.</p>
+    </div>
+    <img class="hero-photo" src="{% static 'img/photos/visit.webp' %}" srcset="{% static 'img/photos/visit-small.webp' %} 800w, {% static 'img/photos/visit.webp' %} 1600w" sizes="(max-width: 60rem) 100vw, 60vw" width="1600" height="1131" alt="A nurse in blue scrubs laughing with an older woman">
   </div>
-  {# The heartbeat line from the logo. It is drawn once when the page opens. #}
-  <svg class="pulse" viewBox="0 0 400 150" fill="none" aria-hidden="true"><path pathLength="1" d="M4 100H104c14 0 20-10 28-30 6-14 14-14 19 0l19 54c4 11 10 11 14 0l31-98c4-13 12-13 16 0l25 82c5 15 14 15 21 4 9-14 16-18 30-18h89"/></svg>
-</section>
-<div class="stack-lg">
-{% if people %}
-<section class="stack">
-  <h2>Free this week</h2>
-  <ul class="items">{% for person in people %}
-    <li>{% include 'parts/photo.html' with picture=person.profile_pic name=person.user.first_name %}
-      <div><h3>{% if person.kind == 'doctor' %}Dr. {% endif %}{{ person.user.get_full_name }}</h3>
-        <p class="muted">{% if person.kind == 'doctor' %}{{ person.get_specification_display }}{% else %}Nurse{% endif %}, {{ person.get_governorate_display }}</p>
-        <p class="small">Next free: {{ person.next_free.0|date:"D j M" }}, {{ person.next_free.1|time:"g:i A" }}</p></div>
-      <div class="actions">{% if person.kind == 'doctor' %}<span class="price">{{ person.price }} EGP</span>{% if can_book %}<a class="button quiet" href="{% url 'book_doctor' person.pk %}">Book</a>{% endif %}{% elif can_book %}<a class="button quiet" href="{% url 'book_nurse' person.pk %}">See services</a>{% endif %}</div></li>{% endfor %}
+</div>
+{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<form method="get" class="filter hero-search">
+  <div class="field"><label for="need">I need</label>
+    <select id="need" name="need"><option value="doctor">a doctor</option><option value="nurse">a nurse</option><option value="pharmacy">a pharmacy</option><option value="blood">blood</option></select></div>
+  <div class="field"><label for="governorate">in</label>
+    <select id="governorate" name="governorate"><option value="">all of Egypt</option>{% for value, label in governorates %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+  <button>Search</button>
+</form>
+
+<section>
+  <h2>What do you need?</h2>
+  <ul class="needs">
+    <li><a href="{% url 'doctors' %}"><img src="{% static 'img/photos/checkup.webp' %}" class="left" alt="" width="960" height="640"><h3>Doctors</h3><p>Check-ups and follow-up, by specialty</p></a></li>
+    <li><a href="{% url 'nurses' %}"><img src="{% static 'img/photos/dressing.webp' %}" alt="" width="960" height="640"><h3>Nurses</h3><p>Injections, dressings and daily care</p></a></li>
+    <li><a href="{% url 'pharmacies' %}"><img src="{% static 'img/photos/pharmacist.webp' %}" class="left" alt="" width="960" height="640"><h3>Medicines</h3><p>From a pharmacy that delivers</p></a></li>
+    <li><a href="{% url 'blood' %}"><img src="{% static 'img/photos/blood.webp' %}" alt="" width="960" height="640"><h3>Blood donors</h3><p>With your blood type, in your governorate</p></a></li>
   </ul>
 </section>
+
+{% if doctors %}
+<section>
+  <h2>Doctors free this week</h2>
+  <ul class="cards">{% for provider in doctors %}{% include 'parts/provider_card.html' with kind='doctor' %}{% endfor %}</ul>
+</section>
 {% endif %}
+{% if nurses %}
+<section>
+  <h2>Nurses free this week</h2>
+  <ul class="cards two">{% for provider in nurses %}{% include 'parts/provider_card.html' with kind='nurse' %}{% endfor %}</ul>
+</section>
+{% endif %}
+
 {% if pharmacies %}
-<section class="stack">
-  <h2>Pharmacies that deliver</h2>
-  <ul class="items">{% for shop in pharmacies %}
-    <li>{% include 'parts/photo.html' with picture=shop.profile_pic name=shop.pharmacy_name %}
-      <div><h3>{{ shop.pharmacy_name }}</h3><p class="muted">{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}</p></div>
-      <div class="actions"><a class="button quiet" href="{% url 'pharmacy' shop.pk %}">See medicines</a></div></li>{% endfor %}
-  </ul>
+<section>
+  <div class="feature">
+    <img src="{% static 'img/photos/shelves.webp' %}" alt="" width="960" height="640" loading="lazy">
+    <div class="stack">
+      <h2>Medicines from a pharmacy near you</h2>
+      <p>Choose from what is in stock now. You pay the pharmacy only after the order reaches you.</p>
+      <ul>{% for shop in pharmacies %}
+        <li><div><h3>{{ shop.pharmacy_name }}</h3><p class="muted small">{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}</p></div>
+          <a class="button" href="{% url 'pharmacy' shop.pk %}">See medicines</a></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
 </section>
 {% endif %}
-<section class="stack">
+
+<section>
   <h2>How paying works</h2>
   <ol class="steps">
     <li>You ask for a visit or order medicines, and the price is held from your wallet.</li>
@@ -47,12 +71,12 @@
     <li>After you confirm that it happened, the doctor, nurse or pharmacy is paid.</li>
   </ol>
 </section>
-{% if not user.is_authenticated %}
-<section class="stack">
+
+{% if not user.is_authenticated and not demo %}
+<section>
   <h2>Doctors, nurses and pharmacists</h2>
   <p>Create an account with your syndicate card and permit. An admin checks them before patients can see you.</p>
-  <p><a href="{% url 'register' %}">Create an account</a></p>
+  <a class="button quiet" href="{% url 'register' %}">Create an account</a>
 </section>
 {% endif %}
-</div>
 {% endblock %}

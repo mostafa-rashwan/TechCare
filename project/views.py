@@ -19,13 +19,17 @@ def home(request):
             response['Location'] += f'?governorate={governorate}'
         return response
 
-    people = []
-    for kind in ('doctor', 'nurse'):
-        for person in VISIBLE[kind]()[:3]:
-            days = free_times(person, kind)
-            if days:
-                person.kind, person.next_free = kind, (days[0][0], days[0][1][0])
-                people.append(person)
     return render(request, 'home.html', {
-        'governorates': GOVERNORATES, 'people': people, 'pharmacies': visible_pharmacies()[:3],
+        'governorates': GOVERNORATES, 'pharmacies': visible_pharmacies()[:3],
+        'doctors': _free_this_week('doctor', 3), 'nurses': _free_this_week('nurse', 2),
     })
+
+
+def _free_this_week(kind, how_many):
+    people = []
+    for person in VISIBLE[kind]()[:how_many]:
+        days = free_times(person, kind)
+        if days:
+            person.next_free = (days[0][0], days[0][1][0])
+            people.append(person)
+    return people
