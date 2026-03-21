@@ -1,16 +1,23 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Pharmacies that deliver{% endblock %}
+{% block banner %}
+<div class="banner"><div class="wrap">
+  <div class="stack"><h1>Pharmacies that deliver to you</h1><p>Search by the name of a medicine to see who has it in stock.</p></div>
+  <img src="{% static 'img/photos/pharmacist.webp' %}" alt="" width="960" height="640">
+</div></div>
+{% endblock %}
 {% block content %}
-<h1>Pharmacies that deliver to you</h1>
 <form class="filter" method="get">{% include 'parts/fields.html' %}<button>Search</button></form>
 {% if pharmacies %}
-<ul class="items">{% for shop in pharmacies %}
-  <li>
-    {% include 'parts/photo.html' with picture=shop.profile_pic name=shop.pharmacy_name %}
-    <div class="stack"><div><h2><a href="{% url 'pharmacy' shop.pk %}">{{ shop.pharmacy_name }}</a></h2><p class="muted">{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}</p></div>
+<ul class="cards two">{% for shop in pharmacies %}
+  <li class="card">
+    <img src="{% static 'img/photos/shelves.webp' %}" alt="" width="960" height="640" loading="lazy">
+    <div class="card-body">{% include 'parts/photo.html' with picture=shop.profile_pic name=shop.pharmacy_name %}
+      <div><h2><a href="{% url 'pharmacy' shop.pk %}">{{ shop.pharmacy_name }}</a></h2><p class="muted">{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}</p></div>
       {% if shop.slogan %}<p>{{ shop.slogan }}</p>{% endif %}
-      <p class="small">{% if shop.ratings %}Rated {{ shop.stars|floatformat:1 }} out of 5 by {{ shop.ratings }} buyer{{ shop.ratings|pluralize }}{% else %}No ratings yet{% endif %}</p></div>
-    <div class="actions"><a class="button" href="{% url 'pharmacy' shop.pk %}">See medicines</a></div>
+      <p class="small">{% if shop.ratings %}Rated {{ shop.stars|floatformat:1 }} out of 5 by {{ shop.ratings }} buyer{{ shop.ratings|pluralize }}{% else %}No ratings yet{% endif %}</p>
+      <div class="card-foot"><span class="small muted">Pharmacist: {{ shop.user.get_full_name }}</span><a class="button" href="{% url 'pharmacy' shop.pk %}">See medicines</a></div></div>
   </li>{% endfor %}
 </ul>
 {% else %}<div class="empty"><h2>No pharmacy matches this search</h2><p>Try all of Egypt, or a shorter medicine name.</p><a href="{% url 'pharmacies' %}">Clear the search</a></div>{% endif %}
