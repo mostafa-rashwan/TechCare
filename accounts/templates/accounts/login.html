@@ -1,13 +1,15 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Log in{% endblock %}
-{% block width %}narrow{% endblock %}
 {% block content %}
+<div class="beside-photo">
+<div class="stack">
 {% if demo %}
 <h1>Try TechCare</h1>
 <p class="muted">Choose who you want to be. To see both sides of a booking, ask for a visit as the patient, log out, then answer it as the doctor.</p>
-<form method="post" action="{% url 'demo_login' %}" class="stack">
+<form method="post" action="{% url 'demo_login' %}" class="roles">
   {% csrf_token %}
-  <div class="row">{% for role in roles %}<button name="role" value="{{ role }}">Enter as a {{ role }}</button>{% endfor %}</div>
+  {% for role, can_do in roles %}<button name="role" value="{{ role }}">Enter as a {{ role }}<span>{{ can_do }}</span></button>{% endfor %}
 </form>
 {% else %}
 <h1>Log in</h1>
@@ -21,4 +23,7 @@
 </form>
 <p>New to TechCare? <a href="{% url 'register' %}">Create an account</a></p>
 {% endif %}
+</div>
+<img src="{% static 'img/photos/visit.webp' %}" alt="" width="1600" height="1131">
+</div>
 {% endblock %}

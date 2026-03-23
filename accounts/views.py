@@ -88,7 +88,17 @@ def user_login(request):
                 errors['login_error'] = str(error)
             else:
                 return _wait_for_code(request, otp.LOGIN, user.id)
-    return render(request, 'accounts/login.html', {'errors': errors, 'roles': PROFILE_FORMS})
+    return render(request, 'accounts/login.html', {'errors': errors, 'roles': DEMO_ROLES})
+
+
+# What the demo's log in page says about each role.
+DEMO_ROLES = (
+    ('patient', 'Book a visit, order medicines or ask for blood'),
+    ('doctor', 'Answer visit requests and set working hours'),
+    ('nurse', 'Answer requests and list your services and prices'),
+    ('pharmacist', 'Manage medicines and send out orders'),
+    ('donor', 'See who needs your blood type and offer to help'),
+)
 
 
 @require_POST
