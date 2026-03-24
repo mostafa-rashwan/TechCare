@@ -4,6 +4,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core import mail
@@ -16,9 +17,11 @@ from django.urls import reverse
 from PIL import Image
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from project.testing import PROFILES, call_api, make_profile
+from pharmacy.models import Medicine
+from project.testing import PROFILES, TemporaryMediaMixin, call_api, make_profile
 
-from .models import Doctor, PendingUser
+from .models import SPECIFICATIONS, Doctor, PendingUser
+from .templatetags.photos import SPECIALTY_PHOTOS
 
 User = get_user_model()
 
@@ -166,19 +169,6 @@ class BlockedUserTests(AccountTestCase):
         self.assertEqual(self.client.get('/api/auth/user-role/', headers=header).status_code, 401)
 
 
-class TemporaryMediaMixin:
-    """Uploads made by a test go to a folder that disappears after it."""
-
-    def setUp(self):
-        super().setUp()
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        settings = override_settings(MEDIA_ROOT=folder.name)
-        settings.enable()
-        self.addCleanup(settings.disable)
-        self.media = Path(folder.name)
-
-
 class UploadedFileTests(TemporaryMediaMixin, AccountTestCase):
     def setUp(self):
         super().setUp()
@@ -299,6 +289,13 @@ class SignupTests(TemporaryMediaMixin, TestCase):
             self.assertIn('/auth/login/', self.client.get(url).url)
 
 
+def load_demo_data():
+    """The command copies pictures to the uploads folder, so give it a temporary one."""
+    with tempfile.TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+        call_command('demo_data', stdout=io.StringIO())
+        return sorted(path.name for path in Path(folder).rglob('*.webp'))
+
+
 class ProfilePageTests(TestCase):
     def test_every_role_can_open_its_profile(self):
         for role in PROFILES:
@@ -307,10 +304,19 @@ class ProfilePageTests(TestCase):
                 self.assertContains(self.client.get('/auth/'), 'Edit profile')
 
 
+class VisitPhotoTests(TestCase):
+    def test_every_photo_a_card_can_show_exists_and_every_specialty_is_real(self):
+        folder = settings.BASE_DIR / 'static/img/photos'
+        for photo in {*SPECIALTY_PHOTOS.values(), 'checkup', 'dressing', 'elderly'}:
+            with self.subTest(photo):
+                self.assertTrue((folder / f'{photo}.webp').exists())
+        self.assertLessEqual(set(SPECIALTY_PHOTOS), set(dict(SPECIFICATIONS)))
+
+
 class DemoDataTests(TestCase):
     def test_demo_people_only_use_choices_the_forms_accept(self):
         with self.settings(DEBUG=True):
-            call_command('demo_data', stdout=io.StringIO())
+            load_demo_data()
         for user in User.objects.exclude(username='admin'):
             with self.subTest(user.username):
                 profile = user.profile
@@ -347,7 +353,12 @@ class DemoTests(TemporaryMediaMixin, TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        call_command('demo_data', stdout=io.StringIO())
+        cls.pictures = load_demo_data()
+
+    def test_every_medicine_has_a_picture(self):
+        names = sorted(Path(item.picture.name).name for item in Medicine.objects.all())
+        self.assertEqual(names, self.pictures)
+        self.assertEqual(len(names), 4)
 
     def test_visitor_enters_as_any_role_without_a_code(self):
         page = self.client.get(reverse('login'))
@@ -395,7 +406,7 @@ class DemoIsOffTests(TestCase):
 @override_settings(DEMO=True)
 class BookingLinkTests(TestCase):
     def test_only_people_who_can_book_see_the_booking_links(self):
-        call_command('demo_data', stdout=io.StringIO())
+        load_demo_data()
         link = reverse('book_doctor', args=[Doctor.objects.earliest('id').pk])
         for page in (reverse('home'), reverse('doctors')):
             with self.subTest(page):

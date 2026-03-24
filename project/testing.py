@@ -1,8 +1,11 @@
-"""Small helpers that build users for the tests."""
+"""Small helpers for the tests."""
+import tempfile
 from datetime import date, time, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from django.contrib.auth import get_user_model
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -50,3 +53,16 @@ def call_api(profile, method, path, data=None):
     client = APIClient()
     client.force_authenticate(get_user_model().objects.get(pk=profile.user_id))  # read again, as a real request does
     return getattr(client, method)(f'/api/{path}', data, format='json')
+
+
+class TemporaryMediaMixin:
+    """Uploads made by a test go to a folder that disappears after it."""
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        settings = override_settings(MEDIA_ROOT=folder.name)
+        settings.enable()
+        self.addCleanup(settings.disable)
+        self.media = Path(folder.name)

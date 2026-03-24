@@ -3,6 +3,8 @@ from datetime import date, time, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -29,8 +31,8 @@ NURSES = [
      [('Blood pressure and sugar check', 80), ('Catheter change', 250)]),
 ]
 MEDICINES = [
-    ('Paracetamol 500 mg', 'Box of 20 tablets', 30, 40), ('Oral rehydration salts', '10 sachets', 25, 60),
-    ('Sterile gauze', 'Pack of 10', 20, 35), ('Digital thermometer', 'Reads in 60 seconds', 120, 8),
+    ('Paracetamol 500 mg', 'Box of 20 tablets', 30, 40, 'tablets'), ('Oral rehydration salts', '10 sachets', 25, 60, 'salts'),
+    ('Sterile gauze', 'Pack of 10', 20, 35, 'gauze'), ('Digital thermometer', 'Reads in 60 seconds', 120, 8, 'thermometer'),
 ]
 
 
@@ -67,8 +69,8 @@ class Command(BaseCommand):
         shop = self.person(Pharmacist, 'nour', 'Nour', 'Hassan', pharmacy_name='Example Pharmacy', governorate='cairo',
                            pharmacy_address='20 Example St', slogan='Delivery in the same neighbourhood',
                            date_of_birth=date(1985, 7, 1))
-        shelf = [shop.medicines.create(name=name, description=text, price=price, stock=stock)
-                 for name, text, price, stock in MEDICINES]
+        shelf = [shop.medicines.create(name=name, description=text, price=price, stock=stock, picture=self.picture(photo))
+                 for name, text, price, stock, photo in MEDICINES]
         patient = self.person(Patient, 'mariam', 'Mariam', 'Tarek', governorate='cairo', address='5 Example St')
         donor = self.person(Donor, 'omar', 'Omar', 'Khaled', blood_type='A+', governorate='cairo',
                             address='3 Example St', date_of_birth=date(1996, 2, 1))
@@ -95,6 +97,14 @@ class Command(BaseCommand):
             role=model.__name__.lower(), is_verified=True)
         process_deposit(user.wallet, 3000, skip_validation=True)
         return model.objects.create(user=user, phone_number='01000000000', **profile)
+
+    def picture(self, photo):
+        """Copy one of the site's photos to the uploads. The daily reset finds it there and does not copy it again."""
+        name = f'medicines/demo-{photo}.webp'
+        if not default_storage.exists(name):
+            with open(settings.BASE_DIR / 'static/img/photos' / f'{photo}.webp', 'rb') as file:
+                default_storage.save(name, File(file))
+        return name
 
     def visit(self, requester, provider, days, hour):
         kind = provider.user.role

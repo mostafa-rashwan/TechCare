@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
-from .testing import add_daily_slots, make_profile
+from .testing import TemporaryMediaMixin, add_daily_slots, make_profile
 
 User = get_user_model()
 
@@ -28,7 +28,7 @@ class HomeTests(TestCase):
 
 
 @override_settings(DEMO=True)
-class DailyDemoResetTests(TransactionTestCase):
+class DailyDemoResetTests(TemporaryMediaMixin, TransactionTestCase):
     def test_first_visit_of_a_day_starts_the_demo_again(self):
         self.assertEqual(self.client.get('/').status_code, 200)
         self.assertEqual(User.objects.filter(role='patient').count(), 1)
