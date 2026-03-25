@@ -2,7 +2,7 @@
 
 A website and REST API for booking a doctor or a nurse who comes to your home in Egypt. People can also order medicines from a pharmacy and find a blood donor. It is a university project built with Django, with a Flutter app that uses the same API.
 
-![The home page: a search for a doctor, nurse, pharmacy or blood, and who is free this week](docs/home.png)
+![The home page: a nurse with an older woman, and a search for a doctor, nurse, pharmacy or blood](docs/home.png)
 
 ## What each person can do
 
@@ -110,6 +110,10 @@ The API documentation is at `/wallet/api/docs/` while the server runs.
 - Pharmacists manage medicines and orders on the website only.
 - Requests that nobody answered are closed when someone opens a list, not by a background job.
 - SQLite is enough for a demonstration. A real launch would need another database, a payment provider and a legal review.
+
+## Photos and font
+
+The photos are free to use under the [Unsplash license](https://unsplash.com/license). They show a kind of visit, never the invented people in the demo. The photographers are [@agecymru](https://unsplash.com/@agecymru), [@justmejuliee](https://unsplash.com/@justmejuliee), [@silverkblack](https://unsplash.com/@silverkblack), [@relievemassage](https://unsplash.com/@relievemassage), [@diana_pole](https://unsplash.com/@diana_pole), [@nci](https://unsplash.com/@nci), [@czapp_arpad](https://unsplash.com/@czapp_arpad), [@hieptltb97](https://unsplash.com/@hieptltb97), [@halacious](https://unsplash.com/@halacious), [@mockupgraphics](https://unsplash.com/@mockupgraphics) and [@enginakyurt](https://unsplash.com/@enginakyurt). The font is [Figtree](https://github.com/erikdkennedy/figtree), under the Open Font License in `static/fonts`.
 
 ## Team
 
