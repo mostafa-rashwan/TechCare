@@ -2,6 +2,8 @@
 
 A website and REST API for booking a doctor or a nurse who comes to your home in Egypt. People can also order medicines from a pharmacy and find a blood donor. It is a university project built with Django, with a Flutter app that uses the same API.
 
+**[Try the demo](https://mostafarashwan.pythonanywhere.com)**: choose a role on the Log in page. It needs no account, and its people and money are invented.
+
 ![The home page: a nurse with an older woman, and a search for a doctor, nurse, pharmacy or blood](docs/home.png)
 
 ## What each person can do
