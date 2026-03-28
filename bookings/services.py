@@ -8,7 +8,7 @@
 from datetime import datetime, time, timedelta
 
 from django.db import IntegrityError, transaction
-from django.utils import timezone
+from django.utils import dateformat, timezone
 
 from accounts.models import DAY, Rate
 from doctor.models import DoctorRequest
@@ -116,7 +116,7 @@ def book(requester, provider_id, kind, *, day, slot, description, governorate, a
 
 
 def _when(visit):
-    return f'{visit.date:%A %d %B} at {visit.time:%H:%M}'
+    return f"{dateformat.format(visit.date, 'l j F')} at {dateformat.time_format(visit.time, 'g:i A')}"
 
 
 def _move(visit, allowed, to, **changes):

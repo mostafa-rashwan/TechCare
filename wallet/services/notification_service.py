@@ -45,10 +45,10 @@ def notify_deposit_success(wallet: Wallet, amount: Decimal, new_balance: Decimal
     return send_wallet_notification(
         wallet,
         notif_type='deposit',
-        title='Funds Added Successfully',
+        title='Money added',
         message=(
-            f"{amount:.2f} EGP has been added to your wallet. "
-            f"New balance: {new_balance:.2f} EGP."
+            f"{amount:,.2f} EGP was added to your wallet. "
+            f"You now have {new_balance:,.2f} EGP."
         ),
     )
 
@@ -57,10 +57,10 @@ def notify_withdraw_success(wallet: Wallet, amount: Decimal, new_balance: Decima
     return send_wallet_notification(
         wallet,
         notif_type='withdraw',
-        title='Withdrawal Processed',
+        title='Money withdrawn',
         message=(
-            f"{amount:.2f} EGP has been withdrawn from your wallet. "
-            f"Remaining balance: {new_balance:.2f} EGP."
+            f"{amount:,.2f} EGP left your wallet. "
+            f"You now have {new_balance:,.2f} EGP."
         ),
     )
 
@@ -69,8 +69,8 @@ def notify_payment_deducted(wallet: Wallet, amount: Decimal, description: str) -
     return send_wallet_notification(
         wallet,
         notif_type='payment',
-        title='Payment Deducted',
-        message=f"{amount:.2f} EGP was charged for: {description}.",
+        title='Paid from your wallet',
+        message=f"{amount:,.2f} EGP: {description}.",
     )
 
 
@@ -78,14 +78,14 @@ def notify_refund_received(wallet: Wallet, amount: Decimal) -> Notification:
     return send_wallet_notification(
         wallet,
         notif_type='deposit',
-        title='Refund Received',
-        message=f"{amount:.2f} EGP has been refunded to your wallet.",
+        title='Money returned',
+        message=f"{amount:,.2f} EGP is back in your wallet.",
     )
 
 
 def notify_earning(wallet: Wallet, amount: Decimal, description: str) -> Notification:
     return send_wallet_notification(
-        wallet, 'deposit', 'You were paid', f"{amount:.2f} EGP was added to your wallet for: {description}.",
+        wallet, 'deposit', 'You were paid', f"{amount:,.2f} EGP: {description}.",
     )
 
 
@@ -93,24 +93,23 @@ def notify_deposit_rejected(wallet: Wallet, amount: Decimal, reason: str = '') -
     msg = f"Your deposit request of {amount:.2f} EGP was rejected."
     if reason:
         msg += f" Reason: {reason}"
-    return send_wallet_notification(wallet, 'info', 'Deposit Request Rejected', msg)
+    return send_wallet_notification(wallet, 'info', 'Deposit rejected', msg)
 
 
 def notify_withdraw_rejected(wallet: Wallet, amount: Decimal, reason: str = '') -> Notification:
     msg = f"Your withdrawal request of {amount:.2f} EGP was rejected."
     if reason:
         msg += f" Reason: {reason}"
-    return send_wallet_notification(wallet, 'info', 'Withdrawal Request Rejected', msg)
+    return send_wallet_notification(wallet, 'info', 'Withdrawal rejected', msg)
 
 
 def notify_welcome(wallet: Wallet) -> Notification:
     return send_wallet_notification(
         wallet,
         notif_type='info',
-        title='Welcome to TechCare Wallet!',
+        title='Your wallet is ready',
         message=(
-            'Your wallet is ready. You can add funds, pay for consultations, '
-            'and track all your healthcare payments in one place.'
+            'Add test money, then pay for visits and medicines from it.'
         ),
     )
 

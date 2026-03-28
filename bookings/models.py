@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from django.db import models
-from django.utils import timezone
+from django.utils import dateformat, timezone
 
 from accounts.models import GOVERNORATES
 
@@ -91,7 +91,7 @@ class Visit(HeldPayment):
         return f'{self.kind}-visit-{self.pk}'
 
     def __str__(self):
-        return f'{self.get_kind_display()} visit on {self.date}'
+        return f"{self.get_kind_display()} visit on {dateformat.format(self.date, 'j M Y')}"
 
     def get_kind_display(self):
         return self.kind.capitalize()
