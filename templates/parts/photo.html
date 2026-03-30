@@ -1,1 +1,2 @@
-{% if picture %}<img class="photo" src="{{ picture.url }}" alt="" loading="lazy">{% else %}<span class="photo" aria-hidden="true">{{ name|slice:":1" }}</span>{% endif %}
+{# A picture, or initials when there is none. Give "owner" for a person and "name" for anything else. #}
+{% if picture %}<img class="photo{% if owner %} round{% endif %}" src="{{ picture.url }}" alt="" loading="lazy">{% else %}<span class="photo{% if owner %} round{% endif %}" aria-hidden="true">{% if owner %}{{ owner.first_name|slice:":1" }}{{ owner.last_name|slice:":1" }}{% else %}{{ name|slice:":1" }}{% endif %}</span>{% endif %}

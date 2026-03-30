@@ -4,42 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Home care in Egypt{% endblock %} | TechCare</title>
-  <link rel="icon" href="{% static 'img/logo.png' %}">
+  <meta name="description" content="Book a home visit from a doctor or a nurse in Egypt, order medicines, or ask blood donors for help.">
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="">TechCare</a>
-      <nav class="site-nav" aria-label="Main">
+  {% if demo %}<p class="demo-note">A demo with invented people and test money. Others can see what you type, so use no real details. Erased daily.</p>{% endif %}
+  {# The header lies on top of the panel that every page starts with. #}
+  <header class="site-header {% block header_class %}{% endblock %}">
+    <a class="brand" href="{% url 'home' %}">{% include 'parts/logo.html' %}TechCare</a>
+    <button class="menu-button" popovertarget="menu">Menu{% if unread %} <span class="count">{{ unread }}</span>{% endif %}</button>
+    <div class="menu" id="menu" popover>
+      <button class="menu-close" popovertarget="menu" popovertargetaction="hide">Close</button>
+      <nav aria-label="Main">
         {% for item in site_nav %}
           <a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>
         {% endfor %}
       </nav>
-      <div class="account-nav">
+      <div class="account">
         {% if user.is_authenticated %}
           <a href="{% url 'wallet:notifications' %}">Notifications{% if unread %} <span class="count">{{ unread }}</span>{% endif %}</a>
-          <a href="{% url 'user_profile' %}">{{ user.get_full_name|default:user.username }}</a>
-          <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+          <a href="{% url 'user_profile' %}">{{ user.first_name|default:user.username }}</a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
         {% else %}
-          <a href="{% url 'login' %}">Log in</a>
+          <a{% if demo %} class="button"{% endif %} href="{% url 'login' %}">Log in</a>
           {% if not demo %}<a class="button" href="{% url 'register' %}">Create account</a>{% endif %}
         {% endif %}
       </div>
     </div>
   </header>
-  {% if demo %}<p class="demo-note">A demo with invented people and test money. Other visitors can see what you type, so do not enter real details. It is erased once a day.</p>{% endif %}
-  {% block banner %}{% endblock %}
-  <main class="{% block main_class %}{% endblock %}">
-    <div class="{% block width %}wrap{% endblock %} stack">
-      {% for message in messages %}
-        <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
-      {% endfor %}
+  <main>
+    {% block top %}<div class="top {% block top_class %}{% endblock %}"><div class="wrap">{% block heading %}{% endblock %}</div></div>{% endblock %}
+    {% block body %}<div class="wrap content stack">
+      {% include 'parts/messages.html' %}
       {% block content %}{% endblock %}
-    </div>
+    </div>{% endblock %}
   </main>
   <footer class="site-footer">
     <div class="wrap">
+      <a class="brand" href="{% url 'home' %}">{% include 'parts/logo.html' %}TechCare</a>
       <p>TechCare is a university project. Do not use it for a real emergency: call 123.</p>
       <nav aria-label="Footer"><a href="{% url 'terms' %}">Terms</a> <a href="https://github.com/mostafa-rashwan/TechCare">Source code</a></nav>
     </div>
