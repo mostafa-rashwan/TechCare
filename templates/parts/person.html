@@ -1,0 +1,28 @@
+{% load humanize %}
+{# One doctor or nurse with the next free times. Needs "person" and "kind". #}
+{% if kind == 'doctor' %}{% url 'book_doctor' person.pk as book_url %}{% else %}{% url 'book_nurse' person.pk as book_url %}{% endif %}
+<li class="person">
+  <div class="who">
+    {% include 'parts/photo.html' with picture=person.profile_pic owner=person.user %}
+    <div>
+      <h3>{% if kind == 'doctor' %}Dr. {% endif %}{{ person.user.get_full_name }}</h3>
+      <p>{% if kind == 'doctor' %}{{ person.get_specification_display }}{% else %}Nurse{% endif %}, {{ person.get_governorate_display }}</p>
+      <p class="small muted">{% if person.ratings %}Rated {{ person.stars|floatformat:1 }} out of 5 by {{ person.ratings }} patient{{ person.ratings|pluralize }}{% else %}No ratings yet{% endif %}</p>
+    </div>
+  </div>
+  {% if kind == 'nurse' %}
+  <ul class="about">{% for service in person.nurse_services.all|slice:":4" %}<li>{{ service.name }} <span class="price">{{ service.price|floatformat }} EGP</span></li>{% endfor %}</ul>
+  {% else %}<p class="about">{{ person.brief }}</p>{% endif %}
+  <div class="days">
+    {% for day, times in person.days %}
+    <div>
+      <h4>{{ day|naturalday:"D j M"|capfirst }}</h4>
+      {% for time in times %}{% if can_book %}<a class="time" href="{{ book_url }}?when={{ day|date:'Y-m-d' }}+{{ time|time:'H:i:s' }}">{{ time|time:"g:i A" }}</a>{% else %}<span class="time">{{ time|time:"g:i A" }}</span>{% endif %}{% endfor %}
+    </div>
+    {% empty %}<p class="muted">No free time this week</p>{% endfor %}
+  </div>
+  <div class="pay">
+    <p>{% if kind == 'nurse' %}<span class="small muted">From</span> {% endif %}<span class="price">{{ person.lowest_price|floatformat }} EGP</span></p>
+    {% if can_book and person.days %}<a class="button" href="{{ book_url }}">Book a visit</a>{% endif %}
+  </div>
+</li>

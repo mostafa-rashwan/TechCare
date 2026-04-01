@@ -54,6 +54,14 @@ def free_times(provider, kind):
     return result
 
 
+def add_free_times(people, kind):
+    """For a list page: each person gets `days`, up to three days with up to three free times."""
+    people = list(people)
+    for person in people:
+        person.days = [(day, times[:3]) for day, times in free_times(person, kind)[:3]]
+    return people
+
+
 def _parse_time(value):
     try:
         return value if isinstance(value, time) else time.fromisoformat(str(value))

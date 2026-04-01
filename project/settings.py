@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',  # "today" and "tomorrow" in templates
     'rest_framework_simplejwt',
     'drf_spectacular',          # API documentation (Swagger / OpenAPI)
     'api',

@@ -1,75 +1,79 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}A doctor or nurse at home{% endblock %}
-{% block banner %}
+{% load static humanize %}
+{% block title %}A doctor or a nurse at home{% endblock %}
+{% block header_class %}on-photo{% endblock %}
+{% block top %}
 <div class="hero">
-  <div class="hero-grid">
-    <div class="hero-text">
-      <h1>Book a doctor or a nurse who comes to your home</h1>
-      {# The heartbeat line from the logo. It is drawn once when the page opens. #}
-      <svg class="pulse" viewBox="0 8 400 126" fill="none" aria-hidden="true"><path pathLength="1" d="M4 100H104c14 0 20-10 28-30 6-14 14-14 19 0l19 54c4 11 10 11 14 0l31-98c4-13 12-13 16 0l25 82c5 15 14 15 21 4 9-14 16-18 30-18h89"/></svg>
-      <p>See the price and the free times before you ask, anywhere in Egypt.</p>
+  {# The words stand between the wall and the doctor: her head is a second, transparent picture on top of them. #}
+  <div class="scene">
+    <div class="scene-canvas">
+      <picture>
+        <source media="(min-width: 62rem)" srcset="{% static 'img/photos/visit.webp' %}" width="2217" height="1241">
+        <img src="{% static 'img/photos/visit-tall.webp' %}" width="1080" height="1641" fetchpriority="high" alt="A doctor measures the blood pressure of an older woman on the sofa in her living room">
+      </picture>
+      <h1><span>A doctor</span> <span>at your door</span></h1>
+      <img class="scene-front" src="{% static 'img/photos/visit-front.webp' %}" width="400" height="229" alt="">
     </div>
-    <img class="hero-photo" src="{% static 'img/photos/visit.webp' %}" srcset="{% static 'img/photos/visit-small.webp' %} 800w, {% static 'img/photos/visit.webp' %} 1600w" sizes="(max-width: 60rem) 100vw, 60vw" width="1600" height="1131" alt="A nurse in blue scrubs laughing with an older woman">
   </div>
+  <form method="get" class="search">
+    <p>Book a home visit from a doctor or a nurse. You see the price first.</p>
+    <div class="field"><label for="need">I need</label>
+      <select id="need" name="need"><option value="doctor">a doctor</option><option value="nurse">a nurse</option><option value="pharmacy">medicines</option><option value="blood">blood</option></select></div>
+    <div class="field"><label for="governorate">in</label>
+      <select id="governorate" name="governorate"><option value="">all of Egypt</option>{% for value, label in governorates %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <button>Search</button>
+  </form>
 </div>
 {% endblock %}
-{% block main_class %}home{% endblock %}
 {% block content %}
-<form method="get" class="filter hero-search">
-  <div class="field"><label for="need">I need</label>
-    <select id="need" name="need"><option value="doctor">a doctor</option><option value="nurse">a nurse</option><option value="pharmacy">a pharmacy</option><option value="blood">blood</option></select></div>
-  <div class="field"><label for="governorate">in</label>
-    <select id="governorate" name="governorate"><option value="">all of Egypt</option>{% for value, label in governorates %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
-  <button>Search</button>
-</form>
-
 <section>
-  <h2>What do you need?</h2>
-  <ul class="needs">
-    <li><a href="{% url 'doctors' %}"><img src="{% static 'img/photos/checkup.webp' %}" class="left" alt="" width="960" height="640"><h3>Doctors</h3><p>Check-ups and follow-up, by specialty</p></a></li>
-    <li><a href="{% url 'nurses' %}"><img src="{% static 'img/photos/dressing.webp' %}" alt="" width="960" height="640"><h3>Nurses</h3><p>Injections, dressings and daily care</p></a></li>
-    <li><a href="{% url 'pharmacies' %}"><img src="{% static 'img/photos/pharmacist.webp' %}" class="left" alt="" width="960" height="640"><h3>Medicines</h3><p>From a pharmacy that delivers</p></a></li>
-    <li><a href="{% url 'blood' %}"><img src="{% static 'img/photos/blood.webp' %}" alt="" width="960" height="640"><h3>Blood donors</h3><p>With your blood type, in your governorate</p></a></li>
+  <h2>What can come to your home?</h2>
+  <ul class="tiles">
+    <li class="tall"><a href="{% url 'doctors' %}">
+      <img src="{% static 'img/photos/doctor.webp' %}" width="1100" height="1573" alt="" loading="lazy">
+      <div class="fact"><h3>Doctors</h3>
+        <p>{% if doctor_from %}From {{ doctor_from|floatformat }} EGP a visit{% else %}Check-ups and follow-up, by specialty{% endif %}</p>
+        {% if doctors %}{% with next=doctors_next %}<p>Next free: {{ next.0|naturalday:"D j M" }}, {{ next.1.0|time:"g:i A" }}</p>{% endwith %}{% endif %}</div></a></li>
+    <li><a href="{% url 'nurses' %}">
+      <img src="{% static 'img/photos/nurse.webp' %}" width="1500" height="1000" alt="" loading="lazy">
+      <div class="fact"><h3>Nurses</h3>
+        <p>{% if nurse_from %}From {{ nurse_from|floatformat }} EGP a service{% else %}Injections, dressings and daily care{% endif %}</p>
+        {% if nurses %}{% with next=nurses_next %}<p>Next free: {{ next.0|naturalday:"D j M" }}, {{ next.1.0|time:"g:i A" }}</p>{% endwith %}{% endif %}</div></a></li>
+    <li class="wide"><a href="{% url 'pharmacies' %}">
+      <img src="{% static 'img/photos/medicines.webp' %}" width="1700" height="1133" alt="" loading="lazy">
+      <div class="fact"><h3>Medicines</h3>
+        <p>{% if medicine_from %}From {{ medicine_from|floatformat }} EGP{% else %}From a pharmacy that delivers{% endif %}</p>
+        <p>Paid after the order reaches you</p></div></a></li>
   </ul>
 </section>
 
-{% if doctors %}
+{% if doctors or nurses %}
 <section>
-  <h2>Doctors free this week</h2>
-  <ul class="cards">{% for provider in doctors %}{% include 'parts/provider_card.html' with kind='doctor' %}{% endfor %}</ul>
-</section>
-{% endif %}
-{% if nurses %}
-<section>
-  <h2>Nurses free this week</h2>
-  <ul class="cards two">{% for provider in nurses %}{% include 'parts/provider_card.html' with kind='nurse' %}{% endfor %}</ul>
+  <div class="row row-between"><h2>Free this week</h2>
+    <p class="row"><a href="{% url 'doctors' %}">All doctors</a><a href="{% url 'nurses' %}">All nurses</a></p></div>
+  <ul class="people">
+    {% for person in doctors %}{% include 'parts/person.html' with kind='doctor' %}{% endfor %}
+    {% for person in nurses %}{% include 'parts/person.html' with kind='nurse' %}{% endfor %}
+  </ul>
 </section>
 {% endif %}
 
-{% if pharmacies %}
-<section>
-  <div class="feature">
-    <img src="{% static 'img/photos/shelves.webp' %}" alt="" width="960" height="640" loading="lazy">
-    <div class="stack">
-      <h2>Medicines from a pharmacy near you</h2>
-      <p>Choose from what is in stock now. You pay the pharmacy only after the order reaches you.</p>
-      <ul>{% for shop in pharmacies %}
-        <li><div><h3>{{ shop.pharmacy_name }}</h3><p class="muted small">{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}</p></div>
-          <a class="button" href="{% url 'pharmacy' shop.pk %}">See medicines</a></li>{% endfor %}
-      </ul>
-    </div>
+<section class="money">
+  <h2>Your money waits until the visit is done</h2>
+  <dl>
+    <div><dt>You ask for a visit</dt><dd>The price is held in your wallet</dd></div>
+    <div><dt>They say no, or do not answer</dt><dd>All of it comes back to you</dd></div>
+    <div><dt>You both confirm the visit</dt><dd>The doctor or nurse is paid</dd></div>
+  </dl>
+</section>
+
+<section class="blood">
+  <img src="{% static 'img/photos/donor.webp' %}" width="1500" height="1000" loading="lazy" alt="A man smiles while his blood pressure is checked before he gives blood">
+  <div>
+    <h2>Need blood? Ask the donors near you</h2>
+    <p>Say which type you need and where. We tell the donors with that type in the same governorate.</p>
+    <a class="button" href="{% url 'new_blood_request' %}">Ask for blood</a>
   </div>
-</section>
-{% endif %}
-
-<section>
-  <h2>How paying works</h2>
-  <ol class="steps">
-    <li>You ask for a visit or order medicines, and the price is held from your wallet.</li>
-    <li>If the answer is no, or there is no answer, the money goes back to you.</li>
-    <li>After you confirm that it happened, the doctor, nurse or pharmacy is paid.</li>
-  </ol>
 </section>
 
 {% if not user.is_authenticated and not demo %}

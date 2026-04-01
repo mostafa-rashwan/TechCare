@@ -5,7 +5,7 @@ price in their wallet. For a nurse the price is the most expensive service.
 """
 from decimal import Decimal
 
-from django.db.models import Avg, Count, DecimalField, Exists, ExpressionWrapper, F, Max, OuterRef
+from django.db.models import Avg, Count, DecimalField, Exists, ExpressionWrapper, F, Max, Min, OuterRef
 
 from accounts.models import Doctor, Nurse, TimeSlots
 from wallet.constants import VISIBILITY_PERCENT
@@ -18,7 +18,7 @@ def _visible(model, slot_field, price):
         model.objects
         .filter(user__is_verified=True, user__is_active=True, user__is_Blocked=False)
         .filter(Exists(TimeSlots.objects.filter(**{slot_field: OuterRef('pk')})))
-        .annotate(top_price=price, stars=Avg('rates__rate'), ratings=Count('rates', distinct=True))
+        .annotate(top_price=Max(price), lowest_price=Min(price), stars=Avg('rates__rate'), ratings=Count('rates', distinct=True))
         .filter(top_price__gt=0, user__wallet__balance__gte=needed)
         .select_related('user')
         .order_by(F('stars').desc(nulls_last=True), 'pk')
@@ -26,11 +26,11 @@ def _visible(model, slot_field, price):
 
 
 def visible_doctors():
-    return _visible(Doctor, 'doctor', Max('price'))
+    return _visible(Doctor, 'doctor', 'price')
 
 
 def visible_nurses():
-    return _visible(Nurse, 'nurse', Max('nurse_services__price')).prefetch_related('nurse_services')
+    return _visible(Nurse, 'nurse', 'nurse_services__price').prefetch_related('nurse_services')
 
 
 def visibility_problems(profile):
