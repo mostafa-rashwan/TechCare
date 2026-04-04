@@ -1,8 +1,11 @@
 {% extends 'base.html' %}
-{% load static photos %}
+{% load static humanize %}
 {% block title %}Book a visit{% endblock %}
-{% block content %}
+{% block heading %}
 <h1>Book a visit with {% if kind == 'doctor' %}Dr. {% endif %}{{ provider.user.get_full_name }}</h1>
+<p>{% if kind == 'doctor' %}{{ provider.get_specification_display }}{% else %}Nurse{% endif %} in {{ provider.get_governorate_display }}. {{ provider.brief }}</p>
+{% endblock %}
+{% block content %}
 <form method="post" class="split">
   {% csrf_token %}
   <div class="stack-lg">
@@ -20,16 +23,18 @@
     {% endif %}
     <fieldset class="stack">
       <legend>Day and time</legend>
-      {% for day, times in days %}
-      <div>
-        <h3>{{ day|date:"l j F" }}</h3>
-        <div class="choices">
+      {% if days %}
+      <div class="week">
+        {% for day, times in days %}
+        <div>
+          <h3>{{ day|naturalday:"D j M"|capfirst }}</h3>
           {% for time in times %}{% with value=day|date:"Y-m-d"|add:" "|add:time.isoformat %}
           <label class="choice"><input type="radio" name="when" value="{{ value }}" required{% if value == chosen_time %} checked{% endif %}><span>{{ time|time:"g:i A" }}</span></label>
           {% endwith %}{% endfor %}
         </div>
+        {% endfor %}
       </div>
-      {% empty %}<p>No free time this week.</p>{% endfor %}
+      {% else %}<p>No free time this week.</p>{% endif %}
     </fieldset>
     <div class="stack">
       {% for field in form %}
@@ -38,11 +43,10 @@
     </div>
   </div>
   <aside class="panel stack">
-    <img class="panel-photo" src="{{ provider|visit_photo }}" alt="" width="960" height="640">
     <h2>Payment</h2>
     <dl class="facts">
       <dt>Visit</dt><dd class="price">{% if kind == 'doctor' %}{{ provider.price }}{% else %}<output id="total">0.00</output>{% endif %} EGP</dd>
-      <dt>Your wallet</dt><dd class="price">{{ balance }} EGP</dd>
+      <dt>Your wallet</dt><dd class="price">{{ balance|intcomma }} EGP</dd>
     </dl>
     <p class="small">We hold it now. If the visit is rejected or gets no answer, it goes back to your wallet.</p>
     <button>Send the request</button>

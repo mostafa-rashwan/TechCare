@@ -202,6 +202,8 @@ class PageTests(VisitTestCase):
         page = self.client.get(f'/doctors/{self.doctor.pk}/book/')
         when = f'{self.day.isoformat()} 10:00:00'
         self.assertContains(page, f'value="{when}"')
+        self.assertNotContains(page, 'checked')
+        self.assertContains(self.client.get(f'/doctors/{self.doctor.pk}/book/', {'when': when}), 'checked', count=1)
         response = self.client.post(f'/doctors/{self.doctor.pk}/book/', {
             'when': when, 'disease_description': 'Fever', 'governorate': 'cairo', 'address': 'Home'})
         self.assertRedirects(response, '/visits/')

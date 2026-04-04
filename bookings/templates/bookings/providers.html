@@ -1,20 +1,15 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ title }}{% endblock %}
-{% block banner %}
-<div class="banner"><div class="wrap">
-  <div class="stack"><h1>{{ title }}</h1>
-    <p>{% if kind == 'doctor' %}The price covers the visit. You choose the day and the hour.{% else %}Choose the services you need, and see the total before you ask.{% endif %}</p></div>
-  <img src="{% if kind == 'doctor' %}{% static 'img/photos/checkup.webp' %}{% else %}{% static 'img/photos/elderly.webp' %}{% endif %}" alt="" width="960" height="640">
-</div></div>
+{% block heading %}
+<h1>{{ title }}</h1>
+<p>{% if kind == 'doctor' %}The price covers the visit. You choose the day and the hour.{% else %}Choose the services you need, and see the total before you ask.{% endif %}</p>
+<form class="filter" method="get">{% include 'parts/fields.html' %}<button>Search</button></form>
+{% if kind == 'doctor' %}<img class="object stethoscope" src="{% static 'img/photos/stethoscope.webp' %}" alt="">{% else %}<img class="object dressing" src="{% static 'img/photos/dressing.webp' %}" alt="">{% endif %}
 {% endblock %}
 {% block content %}
-<form class="filter" method="get">
-  {% include 'parts/fields.html' %}
-  <button>Search</button>
-</form>
-{% if providers %}
-<ul class="cards{% if kind == 'nurse' %} two{% endif %}">{% for provider in providers %}{% include 'parts/provider_card.html' %}{% endfor %}</ul>
+{% if people %}
+<ul class="people">{% for person in people %}{% include 'parts/person.html' %}{% endfor %}</ul>
 {% else %}
 <div class="empty">
   <h2>No one matches this search</h2>

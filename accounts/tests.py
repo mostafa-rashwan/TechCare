@@ -4,7 +4,6 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core import mail
@@ -20,8 +19,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from pharmacy.models import Medicine
 from project.testing import PROFILES, TemporaryMediaMixin, call_api, make_profile
 
-from .models import SPECIFICATIONS, Doctor, PendingUser
-from .templatetags.photos import SPECIALTY_PHOTOS
+from .models import Doctor, PendingUser
 
 User = get_user_model()
 
@@ -302,15 +300,6 @@ class ProfilePageTests(TestCase):
             with self.subTest(role):
                 self.client.force_login(make_profile(role, f'user{role}').user)
                 self.assertContains(self.client.get('/auth/'), 'Edit profile')
-
-
-class VisitPhotoTests(TestCase):
-    def test_every_photo_a_card_can_show_exists_and_every_specialty_is_real(self):
-        folder = settings.BASE_DIR / 'static/img/photos'
-        for photo in {*SPECIALTY_PHOTOS.values(), 'checkup', 'dressing', 'elderly'}:
-            with self.subTest(photo):
-                self.assertTrue((folder / f'{photo}.webp').exists())
-        self.assertLessEqual(set(SPECIALTY_PHOTOS), set(dict(SPECIFICATIONS)))
 
 
 class DemoDataTests(TestCase):

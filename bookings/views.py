@@ -37,12 +37,8 @@ def providers(request, kind):
             found = found.filter(specification=wanted['specialty'])
         for word in wanted['name'].split():
             found = found.filter(Q(user__first_name__icontains=word) | Q(user__last_name__icontains=word))
-    found = list(found)
-    for provider in found:
-        days = services.free_times(provider, kind)
-        provider.next_free = (days[0][0], days[0][1][0]) if days else None
     return render(request, 'bookings/providers.html', {
-        'kind': kind, 'title': TITLES[kind], 'form': form, 'providers': found,
+        'kind': kind, 'title': TITLES[kind], 'form': form, 'people': services.add_free_times(found, kind),
     })
 
 
@@ -70,7 +66,7 @@ def book(request, kind, provider_id):
     return render(request, 'bookings/book.html', {
         'kind': kind, 'provider': provider, 'form': form, 'balance': request.user.wallet.balance,
         'days': services.free_times(provider, kind),
-        'chosen_time': request.POST.get('when'), 'chosen_services': request.POST.getlist('services'),
+        'chosen_time': request.POST.get('when') or request.GET.get('when'), 'chosen_services': request.POST.getlist('services'),
     })
 
 
