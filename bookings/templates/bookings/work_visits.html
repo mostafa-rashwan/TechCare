@@ -1,8 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Visit requests{% endblock %}
+{% block heading %}<h1>Visit requests</h1>{% include 'parts/tabs.html' %}{% endblock %}
 {% block content %}
-<h1>Visit requests</h1>
-{% include 'parts/tabs.html' %}
 {% if visits %}
 <ul class="items">
   {% for visit in visits %}
@@ -25,7 +24,7 @@
         <form method="post" action="{% url 'work_visit_action' visit.pk 'suggest' %}" class="row">
           {% csrf_token %}
           <label for="time-{{ visit.pk }}">Time on the same day</label>
-          <input id="time-{{ visit.pk }}" type="time" name="time" required style="width: auto">
+          <input id="time-{{ visit.pk }}" type="time" name="time" class="short" required>
           <button class="quiet">Send</button>
         </form>
         <p class="small muted">It has to be one of your working hours.</p>

@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}Working hours{% endblock %}
-{% block content %}
+{% block heading %}
 <h1>Working hours</h1>
-<p class="muted">Choose the times a visit can start. They repeat every week, and a booked time disappears for other patients.</p>
+<p>Choose the times a visit can start. They repeat every week, and a booked time disappears for other patients.</p>
+{% endblock %}
+{% block content %}
 <form method="post" class="stack-lg">
   {% csrf_token %}
   {% for day, label, times, chosen in week %}
@@ -11,7 +13,7 @@
     <div class="choices">
       {% for time in times %}<label class="choice"><input type="checkbox" name="{{ day }}" value="{{ time|time:"H:i" }}"{% if time in chosen %} checked{% endif %}><span>{{ time|time:"g:i A" }}</span></label>{% endfor %}
     </div>
-    <div class="row"><label for="{{ day }}-extra" class="small">Another time</label><input id="{{ day }}-extra" type="time" name="{{ day }}-extra" style="width: auto"></div>
+    <div class="row"><label for="{{ day }}-extra" class="small">Another time</label><input id="{{ day }}-extra" type="time" name="{{ day }}-extra" class="short"></div>
   </fieldset>
   {% endfor %}
   <button>Save the hours</button>

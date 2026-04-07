@@ -1,15 +1,14 @@
 {% extends 'base.html' %}
 {% block title %}My visits{% endblock %}
+{% block heading %}<h1>My visits</h1>{% include 'parts/tabs.html' %}{% endblock %}
 {% block content %}
-<h1>My visits</h1>
-{% include 'parts/tabs.html' %}
 {% if visits %}
 <ul class="items">
   {% for visit in visits %}
   {% if visit.kind == 'doctor' %}{% url 'my_doctor_visit' visit.pk 'cancel' as cancel_url %}{% url 'my_doctor_visit' visit.pk 'accept-time' as accept_url %}{% url 'my_doctor_visit' visit.pk 'done' as done_url %}{% url 'my_doctor_visit' visit.pk 'rate' as rate_url %}
   {% else %}{% url 'my_nurse_visit' visit.pk 'cancel' as cancel_url %}{% url 'my_nurse_visit' visit.pk 'accept-time' as accept_url %}{% url 'my_nurse_visit' visit.pk 'done' as done_url %}{% url 'my_nurse_visit' visit.pk 'rate' as rate_url %}{% endif %}
   <li>
-    {% include 'parts/photo.html' with picture=visit.provider.profile_pic name=visit.provider.user.first_name %}
+    {% include 'parts/photo.html' with picture=visit.provider.profile_pic owner=visit.provider.user %}
     <div class="stack">
       <div>
         <h2>{{ visit.date|date:"l j F" }}, {{ visit.time|time:"g:i A" }}</h2>
