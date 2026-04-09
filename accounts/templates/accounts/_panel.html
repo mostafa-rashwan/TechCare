@@ -1,0 +1,13 @@
+{# Log in, sign up and their codes: the form on the blue panel, next to a doctor who shows the log in page on his phone. #}
+{% extends 'base.html' %}
+{% load static %}
+{% block top %}
+<div class="top enter">
+  <div class="wrap"><div class="stack">
+    {% include 'parts/messages.html' %}
+    {% block panel %}{% endblock %}
+  </div></div>
+  <img src="{% static 'img/photos/account.webp' %}" width="1320" height="1058" alt="">
+</div>
+{% endblock %}
+{% block body %}{% endblock %}

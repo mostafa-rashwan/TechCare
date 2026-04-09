@@ -1,10 +1,9 @@
-{% extends 'base.html' %}
+{% extends 'accounts/_panel.html' %}
 {% block title %}Create account{% endblock %}
-{% block width %}narrow{% endblock %}
-{% block content %}
+{% block panel %}
 <h1>Create an account</h1>
-<p class="muted">Doctors, nurses and pharmacists can work with patients after an admin checks their documents.</p>
-<form method="post" class="stack">
+<p>Doctors, nurses and pharmacists can work with patients after an admin checks their documents.</p>
+<form method="post" class="sheet stack">
   {% csrf_token %}
   {% include 'parts/fields.html' %}
   <p class="small">By continuing you accept the <a href="{% url 'terms' %}">terms</a>.</p>

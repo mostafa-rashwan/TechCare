@@ -1,20 +1,17 @@
-{% extends 'base.html' %}
-{% load static %}
+{% extends 'accounts/_panel.html' %}
 {% block title %}Log in{% endblock %}
-{% block content %}
-<div class="beside-photo">
-<div class="stack">
+{% block panel %}
 {% if demo %}
 <h1>Try TechCare</h1>
-<p class="muted">Choose who you want to be. To see both sides of a booking, ask for a visit as the patient, log out, then answer it as the doctor.</p>
+<p>Choose who you want to be. To see both sides of a booking, ask for a visit as the patient, log out, then answer it as the doctor.</p>
 <form method="post" action="{% url 'demo_login' %}" class="roles">
   {% csrf_token %}
   {% for role, can_do in roles %}<button name="role" value="{{ role }}">Enter as a {{ role }}<span>{{ can_do }}</span></button>{% endfor %}
 </form>
 {% else %}
 <h1>Log in</h1>
-<p class="muted">After your password, we email you a six-digit code.</p>
-<form method="post" class="stack">
+<p>After your password, we email you a six-digit code.</p>
+<form method="post" class="sheet stack">
   {% csrf_token %}
   {% if errors.login_error %}<p class="form-error" role="alert">{{ errors.login_error }}</p>{% endif %}
   <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="none" required></div>
@@ -23,7 +20,4 @@
 </form>
 <p>New to TechCare? <a href="{% url 'register' %}">Create an account</a></p>
 {% endif %}
-</div>
-<img src="{% static 'img/photos/visit.webp' %}" alt="" width="1600" height="1131">
-</div>
 {% endblock %}

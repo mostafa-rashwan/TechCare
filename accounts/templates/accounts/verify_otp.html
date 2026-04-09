@@ -1,10 +1,9 @@
-{% extends 'base.html' %}
+{% extends 'accounts/_panel.html' %}
 {% block title %}Enter your code{% endblock %}
-{% block width %}narrow{% endblock %}
-{% block content %}
+{% block panel %}
 <h1>Enter your code</h1>
-<p class="muted">We sent six digits to your email{% if otp_type == 'reset' %}, if it belongs to an account{% endif %}. The code works for five minutes.</p>
-<form method="post" class="stack">
+<p>We sent six digits to your email{% if otp_type == 'reset' %}, if it belongs to an account{% endif %}. The code works for five minutes.</p>
+<form method="post" class="sheet stack">
   {% csrf_token %}
   <div class="field">
     <label for="code">Code</label>

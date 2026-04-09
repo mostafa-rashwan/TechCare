@@ -1,7 +1,6 @@
-{% extends 'base.html' %}
+{% extends 'accounts/_panel.html' %}
 {% block title %}Too many wrong codes{% endblock %}
-{% block width %}narrow{% endblock %}
-{% block content %}
+{% block panel %}
 <h1>Too many wrong codes</h1>
 <p>That code no longer works. Start again to get a new one.</p>
 <a class="button" href="{% url back_url %}">Start again</a>
