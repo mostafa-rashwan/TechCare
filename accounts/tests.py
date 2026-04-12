@@ -359,6 +359,18 @@ class DemoTests(TemporaryMediaMixin, TestCase):
                 self.assertEqual(shown.status_code, 200)
                 self.assertEqual(shown.wsgi_request.user.role, role)
 
+    def test_a_chosen_time_is_kept_after_entering(self):
+        booking = reverse('book_doctor', args=[Doctor.objects.earliest('id').pk]) + '?when=2030-01-01+10:00:00'
+        for role, asked, opened in (
+            ('patient', booking, booking),
+            ('doctor', booking, reverse('home')),
+            ('patient', '//evil.example/', reverse('home')),
+            ('patient', '', reverse('home')),
+        ):
+            with self.subTest(role=role, asked=asked):
+                response = self.client.post(reverse('demo_login'), {'role': role, 'next': asked})
+                self.assertEqual(response['Location'], opened)
+
     def test_unknown_role_is_not_found(self):
         self.assertEqual(self.client.post(reverse('demo_login'), {'role': 'admin'}).status_code, 404)
 

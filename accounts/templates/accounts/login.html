@@ -6,6 +6,7 @@
 <p>Choose who you want to be. To see both sides of a booking, ask for a visit as the patient, log out, then answer it as the doctor.</p>
 <form method="post" action="{% url 'demo_login' %}" class="roles">
   {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.GET.next }}">
   {% for role, can_do in roles %}<button name="role" value="{{ role }}">Enter as a {{ role }}<span>{{ can_do }}</span></button>{% endfor %}
 </form>
 {% else %}

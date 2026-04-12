@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from pharmacy.services import listing_problems
@@ -108,6 +109,10 @@ def demo_login(request):
     if not settings.DEMO or role not in PROFILE_FORMS:
         raise Http404
     login(request, User.objects.filter(role=role).earliest('id'))
+    # Someone who chose a time before entering goes on to the booking. Only addresses on this site count.
+    next_page = request.POST.get('next', '')
+    if role in ('patient', 'donor') and url_has_allowed_host_and_scheme(next_page, allowed_hosts=None):
+        return redirect(next_page)
     return redirect('home')
 
 
