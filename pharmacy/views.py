@@ -21,7 +21,7 @@ BUYERS = ('patient', 'donor')
 
 def pharmacies(request):
     form = PharmacySearchForm(request.GET)
-    found = services.search_pharmacies(**form.cleaned_data) if form.is_valid() else services.visible_pharmacies()
+    found = services.search_pharmacies(**form.cleaned_data) if form.is_valid() else services.search_pharmacies()
     return render(request, 'pharmacy/pharmacies.html', {'form': form, 'pharmacies': found})
 
 

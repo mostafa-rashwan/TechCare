@@ -6,7 +6,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Avg, Count, Exists, F, OuterRef
+from django.db.models import Avg, Count, Exists, F, OuterRef, Prefetch
 from django.utils import timezone
 
 from accounts.models import Pharmacist, Rate
@@ -41,7 +41,7 @@ def search_pharmacies(governorate='', medicine=''):
     if medicine:
         found = found.filter(
             pk__in=Medicine.objects.filter(name__icontains=medicine, stock__gt=0).values('pharmacist'))
-    return found
+    return found.prefetch_related(Prefetch('medicines', Medicine.objects.filter(stock__gt=0), to_attr='in_stock'))
 
 
 def listing_problems(pharmacist):
