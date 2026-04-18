@@ -1,8 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}My orders{% endblock %}
+{% block heading %}<h1>My orders</h1>{% include 'parts/tabs.html' %}{% endblock %}
 {% block content %}
-<h1>My orders</h1>
-{% include 'parts/tabs.html' %}
 {% if orders %}
 <ul class="items">{% for order in orders %}
   <li class="no-photo">

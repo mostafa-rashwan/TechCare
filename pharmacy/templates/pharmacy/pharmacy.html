@@ -1,30 +1,33 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static humanize %}
 {% block title %}{{ shop.pharmacy_name }}{% endblock %}
-{% block content %}
+{% block heading %}
 <p><a href="{% url 'pharmacies' %}">Pharmacies</a></p>
 <h1>{{ shop.pharmacy_name }}</h1>
-<p class="muted">{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}. Pharmacist: {{ shop.user.get_full_name }}</p>
+<p>{{ shop.pharmacy_address }}, {{ shop.get_governorate_display }}. Pharmacist: {{ shop.user.get_full_name }}</p>
+{% endblock %}
+{% block content %}
 <form method="post" class="split">
   {% csrf_token %}
-  <ul class="items">{% for medicine in medicines %}
+  <ul class="goods">{% for medicine in medicines %}
     <li>
       {% include 'parts/photo.html' with picture=medicine.picture name=medicine.name %}
-      <div><h2>{{ medicine.name }}</h2><p class="muted">{{ medicine.description }}</p><p class="small">{{ medicine.stock }} in stock</p></div>
-      <div class="actions"><span class="price">{{ medicine.price }} EGP</span>
-        {% if form %}<label class="small" for="medicine-{{ medicine.pk }}">How many</label>
-        <input id="medicine-{{ medicine.pk }}" type="number" name="medicine-{{ medicine.pk }}" min="0" max="{{ medicine.stock }}" value="{{ medicine.chosen|default:0 }}" data-price="{{ medicine.price|stringformat:'s' }}">{% endif %}</div>
+      <h2>{{ medicine.name }}</h2>
+      <p class="muted">{{ medicine.description }}</p>
+      <div class="row row-between"><span class="price">{{ medicine.price }} EGP</span><span class="small muted">{{ medicine.stock }} in stock</span></div>
+      {% if form %}<div class="row row-between"><label for="medicine-{{ medicine.pk }}">How many</label>
+        <input id="medicine-{{ medicine.pk }}" class="short" type="number" name="medicine-{{ medicine.pk }}" min="0" max="{{ medicine.stock }}" value="{{ medicine.chosen|default:0 }}" data-price="{{ medicine.price|stringformat:'s' }}"></div>{% endif %}
     </li>{% endfor %}
   </ul>
   <aside class="panel stack">
     {% if form %}
     <h2>Delivery</h2>
     {% include 'parts/fields.html' %}
-    <p>Total: <output class="price" id="total">0.00</output> EGP<br><span class="small">Your wallet has {{ user.wallet.balance }} EGP</span></p>
+    <p>Total: <output class="price" id="total">0.00</output> EGP<br><span class="small">Your wallet has {{ user.wallet.balance|intcomma }} EGP</span></p>
     <p class="small">We hold the price now. The pharmacy is paid when you confirm that you received the order.</p>
     <button>Send the order</button>
     {% elif user.is_authenticated %}<p>Only patients and donors can order.</p>
-    {% else %}<p>To order, log in as a patient or a donor.</p><a class="button" href="{% url 'login' %}">Log in</a>{% endif %}
+    {% else %}<p>To order, log in as a patient or a donor.</p><a class="button" href="{% url 'login' %}?next={{ request.path }}">Log in</a>{% endif %}
   </aside>
 </form>
 {% endblock %}
