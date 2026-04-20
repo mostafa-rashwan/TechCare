@@ -100,7 +100,7 @@ class Command(BaseCommand):
 
     def picture(self, photo):
         """Copy one of the site's photos to the uploads. The daily reset finds it there and does not copy it again."""
-        name = f'medicines/demo-{photo}.webp'
+        name = f'medicines/example-{photo}.webp'
         if not default_storage.exists(name):
             with open(settings.BASE_DIR / 'static/img/photos' / f'{photo}.webp', 'rb') as file:
                 default_storage.save(name, File(file))
