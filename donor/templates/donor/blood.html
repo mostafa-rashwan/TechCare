@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Blood donation{% endblock %}
-{% block banner %}
-<div class="banner"><div class="wrap">
-  <div class="stack"><h1>Blood donation</h1><p>Say what is needed and where. We tell donors with that blood type in the same governorate.</p>
-    <a class="button blood" href="{% url 'new_blood_request' %}">Ask for blood</a></div>
-  <img src="{% static 'img/photos/blood.webp' %}" alt="" width="960" height="640">
-</div></div>
+{% block top_class %}red{% endblock %}
+{% block heading %}
+<h1>Blood donation</h1>
+<p>Say what is needed and where. We tell donors with that blood type in the same governorate.</p>
+<a class="button" href="{% url 'new_blood_request' %}">Ask for blood</a>
+<img class="object donor" src="{% static 'img/photos/donor.webp' %}" alt="">
 {% endblock %}
 {% block content %}
 <div class="stack-lg">
