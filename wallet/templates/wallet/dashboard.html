@@ -1,10 +1,12 @@
 {% extends 'base.html' %}
+{% load humanize %}
 {% block title %}Wallet{% endblock %}
+{% block heading %}
+<h1>{{ wallet.balance|intcomma }} EGP</h1>
+<p>In your wallet. This is test money.</p>
+<div class="row"><a class="button" href="{% url 'wallet:deposit' %}">Add test money</a><a class="button quiet" href="{% url 'wallet:withdraw' %}">Withdraw</a></div>
+{% endblock %}
 {% block content %}
-<div class="row row-between">
-  <div><h1>{{ wallet.balance }} EGP</h1><p class="muted">In your wallet. This is test money.</p></div>
-  <div class="row"><a class="button" href="{% url 'wallet:deposit' %}">Add test money</a><a class="button quiet" href="{% url 'wallet:withdraw' %}">Withdraw</a></div>
-</div>
 <div class="stack-lg">
 {% if earnings %}
 <section class="stack">

@@ -1,9 +1,9 @@
-{% if transactions %}
+{% load humanize %}{% if transactions %}
 <div class="table-scroll"><table>
-  <thead><tr><th>Date</th><th>What for</th><th>Type</th><th class="number">Amount (EGP)</th></tr></thead>
+  <thead><tr><th>What for</th><th>Type</th><th class="number">Amount (EGP)</th></tr></thead>
   <tbody>{% for item in transactions %}<tr>
-    <td>{{ item.created_at|date:"j M Y, g:i A" }}</td><td>{{ item.description }}</td><td>{{ item.get_transaction_type_display }}</td>
-    <td class="number">{% if item.is_credit %}+{% else %}−{% endif %}{{ item.amount }}</td>
+    <td>{{ item.description }}<p class="small">{{ item.created_at|date:"j M Y, g:i A" }}</p></td><td>{{ item.get_transaction_type_display }}</td>
+    <td class="number">{% if item.is_credit %}+{% else %}−{% endif %}{{ item.amount|intcomma }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<div class="empty"><p>No transactions yet.</p></div>{% endif %}

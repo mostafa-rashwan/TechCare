@@ -1,8 +1,9 @@
 {% extends 'base.html' %}
 {% block title %}Add test money{% endblock %}
-{% block width %}narrow{% endblock %}
-{% block content %}
+{% block heading %}
 <h1>Add test money</h1>
 <p>TechCare is a university project and is not connected to a bank. The money you add here is not real, so we do not ask for a card.</p>
-<form method="post" class="stack">{% csrf_token %}{% include 'parts/fields.html' %}<button>Add the money</button></form>
+{% endblock %}
+{% block content %}
+<form method="post" class="narrow stack">{% csrf_token %}{% include 'parts/fields.html' %}<button>Add the money</button></form>
 {% endblock %}
