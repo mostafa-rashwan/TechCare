@@ -4,7 +4,7 @@ A website and REST API for booking a doctor or a nurse who comes to your home in
 
 **[Try the demo](https://mostafarashwan.pythonanywhere.com)**: choose a role on the Log in page. It needs no account, and its people and money are invented.
 
-![The home page: a nurse with an older woman, and a search for a doctor, nurse, pharmacy or blood](docs/home.png)
+![The home page: a doctor measures a woman's blood pressure on her sofa, and a search for a doctor, a nurse, medicines or blood](docs/home.png)
 
 ## What each person can do
 
@@ -21,7 +21,7 @@ Anyone with an account can ask for blood.
 
 | Booking a nurse | Ordering medicines |
 | --- | --- |
-| ![Choosing services, a day and a time](docs/booking.png) | ![A pharmacy's medicines and the delivery form](docs/pharmacy.png) |
+| ![Choosing services, a day and a time](docs/booking.png) | ![Choosing medicines, with the delivery form and the total](docs/pharmacy.png) |
 
 ## How a booking and its payment work
 
@@ -115,7 +115,7 @@ The API documentation is at `/wallet/api/docs/` while the server runs.
 
 ## Photos and font
 
-The photos are free to use under the [Unsplash license](https://unsplash.com/license). They show a kind of visit, never the invented people in the demo. The photographers are [@agecymru](https://unsplash.com/@agecymru), [@justmejuliee](https://unsplash.com/@justmejuliee), [@silverkblack](https://unsplash.com/@silverkblack), [@relievemassage](https://unsplash.com/@relievemassage), [@diana_pole](https://unsplash.com/@diana_pole), [@nci](https://unsplash.com/@nci), [@czapp_arpad](https://unsplash.com/@czapp_arpad), [@hieptltb97](https://unsplash.com/@hieptltb97), [@halacious](https://unsplash.com/@halacious), [@mockupgraphics](https://unsplash.com/@mockupgraphics) and [@enginakyurt](https://unsplash.com/@enginakyurt). The font is [Figtree](https://github.com/erikdkennedy/figtree), under the Open Font License in `static/fonts`.
+The picture on the home page and the doctor with the phone were supplied by the project owner. The other photos are free to use under the [Unsplash license](https://unsplash.com/license), and some of them were recoloured or cut out. They are by [@mreke88](https://unsplash.com/@mreke88), [@nappystudio](https://unsplash.com/@nappystudio), [@tamanna_rumee](https://unsplash.com/@tamanna_rumee), [@adhityaaztvn](https://unsplash.com/@adhityaaztvn), [@etactics](https://unsplash.com/@etactics), [@rhsupplies](https://unsplash.com/@rhsupplies), [@jor0e](https://unsplash.com/@jor0e), [@halacious](https://unsplash.com/@halacious) and [@enginakyurt](https://unsplash.com/@enginakyurt). No picture shows the invented people in the demo. The font is [Figtree](https://github.com/erikdkennedy/figtree), under the Open Font License in `static/fonts`.
 
 ## Team
 
